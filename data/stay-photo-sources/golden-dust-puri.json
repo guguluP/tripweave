@@ -12,6 +12,42 @@
       "path": "stays/golden-dust-puri/rooms/ac-deluxe-2.jpg",
       "page": "https://www.agoda.com/hotel-golden-dust-puri/hotel/puri-in.html",
       "label": "AC Deluxe Double Room - Bed / AC Deluxe Double Room"
+    },
+    "standard-non-ac": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/87093/4ebae442ef6aaf45.JPG",
+      "path": "stays/golden-dust-puri/rooms/standard-non-ac.jpg",
+      "page": "https://www.oyorooms.com/87093/",
+      "label": "SPOT ON NON-AC"
+    },
+    "standard-non-ac-2": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/87093/2b57221a2ef563ae.JPG",
+      "path": "stays/golden-dust-puri/rooms/standard-non-ac-2.jpg",
+      "page": "https://www.oyorooms.com/87093/",
+      "label": "SPOT ON NON-AC"
+    },
+    "standard-non-ac-3": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/87093/93e6b592d2125447.JPG",
+      "path": "stays/golden-dust-puri/rooms/standard-non-ac-3.jpg",
+      "page": "https://www.oyorooms.com/87093/",
+      "label": "SPOT ON NON-AC"
+    },
+    "standard-non-ac-4": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/87093/63b990e3f810e6e0.JPG",
+      "path": "stays/golden-dust-puri/rooms/standard-non-ac-4.jpg",
+      "page": "https://www.oyorooms.com/87093/",
+      "label": "SPOT ON NON-AC"
+    },
+    "standard-non-ac-5": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/87093/890fb13f59ae6a9c.JPG",
+      "path": "stays/golden-dust-puri/rooms/standard-non-ac-5.jpg",
+      "page": "https://www.oyorooms.com/87093/",
+      "label": "SPOT ON NON-AC"
+    },
+    "standard-non-ac-7": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/87093/a8fcbd1120054444.JPG",
+      "path": "stays/golden-dust-puri/rooms/standard-non-ac-7.jpg",
+      "page": "https://www.oyorooms.com/87093/",
+      "label": "SPOT ON NON-AC"
     }
   }
 }

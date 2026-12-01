@@ -1,0 +1,23 @@
+{
+  "images": [],
+  "rooms": {
+    "standard": {
+      "url": "https://media.ecotourodisha.com/media/img_lg_e5b7dfd0a6771387/v1/default/gallery_lightbox_original.webp",
+      "path": "stays/nuanai-nature-camp/rooms/standard.jpg",
+      "page": "https://ecotourodisha.com/stays-camps/nuanai-puri/nuanai-nature-camp-nature-camp-nuanai",
+      "label": "Premium Tents"
+    },
+    "standard-2": {
+      "url": "https://media.ecotourodisha.com/media/img_lg_c47b4c097f23af73/v1/default/gallery_lightbox_original.webp",
+      "path": "stays/nuanai-nature-camp/rooms/standard-2.jpg",
+      "page": "https://ecotourodisha.com/stays-camps/nuanai-puri/nuanai-nature-camp-nature-camp-nuanai",
+      "label": "Premium Tents"
+    },
+    "standard-3": {
+      "url": "https://media.ecotourodisha.com/media/img_lg_b99b387eb597eaa2/v1/default/gallery_lightbox_original.webp",
+      "path": "stays/nuanai-nature-camp/rooms/standard-3.jpg",
+      "page": "https://ecotourodisha.com/stays-camps/nuanai-puri/nuanai-nature-camp-nature-camp-nuanai",
+      "label": "Premium Tents"
+    }
+  }
+}

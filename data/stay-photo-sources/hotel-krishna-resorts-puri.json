@@ -12,6 +12,54 @@
       "path": "stays/hotel-krishna-resorts-puri/rooms/standard-2.jpg",
       "page": "https://www.agoda.com/oyo-68323-krishna-resorts-h12489101/hotel/puri-in.html",
       "label": "Standard Room - Bedroom"
+    },
+    "larger": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/f8e8959216be8a5c.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
+    },
+    "larger-2": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/13e476ba1e853362.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger-2.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
+    },
+    "larger-3": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/926332cc98367991.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger-3.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
+    },
+    "larger-4": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/f27ffeec2612d54e.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger-4.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
+    },
+    "larger-5": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/c90b8ac29f3166a4.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger-5.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
+    },
+    "larger-6": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/5acebd6dd5732f56.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger-6.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
+    },
+    "larger-7": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/c54f3c6b38de562d.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger-7.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
+    },
+    "larger-8": {
+      "url": "https://images.oyoroomscdn.com/uploads/hotel_image/93316/ad925a14da9078b7.jpg",
+      "path": "stays/hotel-krishna-resorts-puri/rooms/larger-8.jpg",
+      "page": "https://www.oyorooms.com/93316/",
+      "label": "Deluxe"
     }
   }
 }

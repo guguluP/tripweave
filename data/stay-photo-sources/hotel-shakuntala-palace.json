@@ -1,0 +1,29 @@
+{
+  "images": [],
+  "rooms": {
+    "standard-room": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/4291/4291421/images/image_4291421_c3b33aed-45bc-48b3-884a-a2a6f6a291e4.png",
+      "path": "stays/hotel-shakuntala-palace/rooms/standard-room.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/4291421",
+      "label": "Double Bed (Ground floor)"
+    },
+    "standard-room-2": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/4291/4291421/images/image_4291421_f84dee7c-a99d-43b6-bc9f-7bb322798cce.png",
+      "path": "stays/hotel-shakuntala-palace/rooms/standard-room-2.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/4291421",
+      "label": "Double Bed (Ground floor)"
+    },
+    "standard-room-3": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/4291/4291421/images/image_4291421_f10428ee-07b9-41d1-9393-a7ebd1d1126f.png",
+      "path": "stays/hotel-shakuntala-palace/rooms/standard-room-3.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/4291421",
+      "label": "Double Bed (Ground floor)"
+    },
+    "standard-room-4": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/4291/4291421/images/image_4291421_1154e37c-22a2-48e1-a9ca-29b18aff2e0f.png",
+      "path": "stays/hotel-shakuntala-palace/rooms/standard-room-4.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/4291421",
+      "label": "Double Bed (Ground floor)"
+    }
+  }
+}
