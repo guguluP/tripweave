@@ -731,20 +731,6 @@ export const PACKAGE_VIDEOS: Record<string, CuratedVideo[]> = {
       channel: "Explorer Bhowmik",
     }
   ],
-  "shree-vishnu-darshan": [
-    {
-      videoId: "dyUbodTvnOA",
-      title: "SHREE VISHNU DARSHAN HOLIDAY HOME",
-      channel: "susanta dash",
-    },
-  ],
-  "sidharth-inn-puri": [
-    {
-      videoId: "SpLm5pnmNKA",
-      title: "Treebo Trend Sidhartha Inn Baliapanda, Puri, Odisha",
-      channel: "Mayukh Sen",
-    },
-  ],
   "sterling-puri": [
     {
       videoId: "KvcTdIi_xSw",

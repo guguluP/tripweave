@@ -1086,9 +1086,7 @@ export const RAW_C: RawStay[] = [
     summary: "Hotel on the temple side of Puri.",
     neighborhood: "Grand Road",
     includes: [],
-    videos: [
-      { videoId: "dyUbodTvnOA", title: "Guest clip of the holiday home" },
-    ],
+    videos: [],
     rooms: rooms(400),
     days: [
       { title: "Arrive", base: "Check in and settle.", options: [] },
@@ -1113,9 +1111,7 @@ export const RAW_C: RawStay[] = [
     summary: "Hotel on Chakratirtha Road, close to the station.",
     neighborhood: "Chakratirtha Road",
     includes: [],
-    videos: [
-      { videoId: "SpLm5pnmNKA", title: "Guest room video" },
-    ],
+    videos: [],
     rooms: rooms(400),
     days: [
       { title: "Arrive", base: "Check in and settle.", options: [] },

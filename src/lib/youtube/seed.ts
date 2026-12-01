@@ -1249,26 +1249,6 @@ export const SEED_CONSENSUS: Record<string, PackageReviewConsensus> = {
     updatedAt: SEEDED_AT,
     origin: "seed",
   },
-  "sidharth-inn-puri": {
-    packageId: "sidharth-inn-puri",
-    overallSentiment: "mixed",
-    keyPositives: [
-      "The linked room walk-through shows AC, a wardrobe and a bright window",
-      "Bathroom looks clean, with marble-pattern tiles, shower and exhaust fan",
-    ],
-    keyNegatives: [
-      "Furnishings are very basic, and the bed is shown unmade in the only linked video",
-      "The video is silent — no verdict, price or word on food, service or location",
-    ],
-    caveats: [
-      "A single silent phone tour is the whole evidence base",
-    ],
-    consensusSummary:
-      "The only linked video is a silent phone walk-through of Room 401: a plain, bright room with AC and a clean, basic tiled bathroom. It shows the room honestly but says nothing — literally — about value, food or service, so this consensus stays cautious.",
-    sources: sources("sidharth-inn-puri", ["hi"]),
-    updatedAt: SEEDED_AT,
-    origin: "seed",
-  },
   "hotel-deluxe-konark": {
     packageId: "hotel-deluxe-konark",
     overallSentiment: "mixed",
