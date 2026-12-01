@@ -1429,7 +1429,13 @@
         "/stays/nuanai-nature-camp/gallery-6.jpg",
         "/stays/nuanai-nature-camp/gallery-7.jpg"
       ],
-      "rooms": {}
+      "rooms": {
+        "standard": [
+          "/stays/nuanai-nature-camp/rooms/standard.jpg",
+          "/stays/nuanai-nature-camp/rooms/standard-2.jpg",
+          "/stays/nuanai-nature-camp/rooms/standard-3.jpg"
+        ]
+      }
     },
     "hotel-bishnu-bhaban": {
       "images": [
@@ -1859,6 +1865,14 @@
         "ac-deluxe": [
           "/stays/golden-dust-puri/rooms/ac-deluxe.jpg",
           "/stays/golden-dust-puri/rooms/ac-deluxe-2.jpg"
+        ],
+        "standard-non-ac": [
+          "/stays/golden-dust-puri/rooms/standard-non-ac.jpg",
+          "/stays/golden-dust-puri/rooms/standard-non-ac-2.jpg",
+          "/stays/golden-dust-puri/rooms/standard-non-ac-3.jpg",
+          "/stays/golden-dust-puri/rooms/standard-non-ac-4.jpg",
+          "/stays/golden-dust-puri/rooms/standard-non-ac-5.jpg",
+          "/stays/golden-dust-puri/rooms/standard-non-ac-7.jpg"
         ]
       }
     },
@@ -1874,6 +1888,16 @@
         "standard": [
           "/stays/hotel-krishna-resorts-puri/rooms/standard.jpg",
           "/stays/hotel-krishna-resorts-puri/rooms/standard-2.jpg"
+        ],
+        "larger": [
+          "/stays/hotel-krishna-resorts-puri/rooms/larger.jpg",
+          "/stays/hotel-krishna-resorts-puri/rooms/larger-2.jpg",
+          "/stays/hotel-krishna-resorts-puri/rooms/larger-3.jpg",
+          "/stays/hotel-krishna-resorts-puri/rooms/larger-4.jpg",
+          "/stays/hotel-krishna-resorts-puri/rooms/larger-5.jpg",
+          "/stays/hotel-krishna-resorts-puri/rooms/larger-6.jpg",
+          "/stays/hotel-krishna-resorts-puri/rooms/larger-7.jpg",
+          "/stays/hotel-krishna-resorts-puri/rooms/larger-8.jpg"
         ]
       }
     },
@@ -1885,7 +1909,14 @@
         "/stays/hotel-shakuntala-palace/gallery-3.jpg",
         "/stays/hotel-shakuntala-palace/gallery-4.jpg"
       ],
-      "rooms": {}
+      "rooms": {
+        "standard-room": [
+          "/stays/hotel-shakuntala-palace/rooms/standard-room.jpg",
+          "/stays/hotel-shakuntala-palace/rooms/standard-room-2.jpg",
+          "/stays/hotel-shakuntala-palace/rooms/standard-room-3.jpg",
+          "/stays/hotel-shakuntala-palace/rooms/standard-room-4.jpg"
+        ]
+      }
     },
     "hotel-sweet-home-puri": {
       "images": [
@@ -1983,6 +2014,9 @@
         "sea-view-privilege-suite-with-balcony": [
           "/stays/sterling-puri/rooms/sea-view-privilege-suite-with-balcony.jpg",
           "/stays/sterling-puri/rooms/sea-view-privilege-suite-with-balcony-2.jpg"
+        ],
+        "garden-view-privilege-suite-with-balcony": [
+          "/stays/sterling-puri/rooms/garden-view-privilege-suite-with-balcony.jpg"
         ]
       }
     },
@@ -1996,7 +2030,22 @@
         "/stays/the-eastern-dham/gallery-5.jpg",
         "/stays/the-eastern-dham/gallery-6.jpg"
       ],
-      "rooms": {}
+      "rooms": {
+        "standard-non-sea-view-room": [
+          "/stays/the-eastern-dham/rooms/standard-non-sea-view-room.jpg",
+          "/stays/the-eastern-dham/rooms/standard-non-sea-view-room-2.jpg",
+          "/stays/the-eastern-dham/rooms/standard-non-sea-view-room-3.jpg"
+        ],
+        "executive-side-sea-view-room-with-balcony": [
+          "/stays/the-eastern-dham/rooms/executive-side-sea-view-room-with-balcony.jpg",
+          "/stays/the-eastern-dham/rooms/executive-side-sea-view-room-with-balcony-2.jpg"
+        ],
+        "executive-front-sea-view-room": [
+          "/stays/the-eastern-dham/rooms/executive-front-sea-view-room.jpg",
+          "/stays/the-eastern-dham/rooms/executive-front-sea-view-room-2.jpg",
+          "/stays/the-eastern-dham/rooms/executive-front-sea-view-room-3.jpg"
+        ]
+      }
     },
     "yashasvi-inn-puri": {
       "images": [
@@ -2016,6 +2065,10 @@
         "triple-room": [
           "/stays/yashasvi-inn-puri/rooms/triple-room.jpg",
           "/stays/yashasvi-inn-puri/rooms/triple-room-2.jpg"
+        ],
+        "deluxe-double-room": [
+          "/stays/yashasvi-inn-puri/rooms/deluxe-double-room.jpg",
+          "/stays/yashasvi-inn-puri/rooms/deluxe-double-room-2.jpg"
         ]
       }
     },

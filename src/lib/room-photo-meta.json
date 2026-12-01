@@ -176,6 +176,10 @@
       "standard": {
         "sourceName": "Standard Room - Bedroom",
         "basis": "Agoda lists one room category for Krishna Resorts (Chakratirtha Road, same coordinates): 'Standard Room'. Mapped to the base slot."
+      },
+      "larger": {
+        "sourceName": "Deluxe",
+        "basis": "OYO's listing for this hotel (OYO 68323 Krishna Resorts) has two categories, Classic and Deluxe; the larger slot is the Deluxe category (the standard slot already shows Agoda's Standard Room)."
       }
     },
     "samudra-hotel-puri": {
@@ -183,6 +187,19 @@
         "floors": "Ground floor and 1st floor",
         "floorSource": "https://www.agoda.com/hotel-samudra-puri/hotel/puri-in.html",
         "floorQuote": "Standard Air-Conditioning - Ground Floor; Standard Air Conditioning Room Double Bed ( 1 Floor)"
+      }
+    },
+    "hotel-shakuntala-palace": {
+      "standard-room": {
+        "floors": "Ground floor",
+        "floorSource": "https://www.cleartrip.com/hotels/details/4291421",
+        "floorQuote": "Double Bed (Ground floor)"
+      }
+    },
+    "nuanai-nature-camp": {
+      "standard": {
+        "sourceName": "Premium Tents",
+        "basis": "EcoTour Odisha, the official booking portal for this nature camp, lists one bookable room type: Premium Tents (double bedded, A/C). The standard slot is that tent."
       }
     }
   }
