@@ -24,6 +24,18 @@
       "path": "stays/yashasvi-inn-puri/rooms/triple-room-2.jpg",
       "page": "https://www.agoda.com/yashasvi-inn/hotel/puri-in.html",
       "label": "Deluxe Triple Room"
+    },
+    "deluxe-double-room": {
+      "url": "https://pix8.agoda.net/hotelImages/72049063/0/fbbceb507fb3a8c6b35a85fef3bd2a77.png",
+      "path": "stays/yashasvi-inn-puri/rooms/deluxe-double-room.jpg",
+      "page": "https://www.agoda.com/search?selectedproperty=72049063",
+      "label": "Deluxe"
+    },
+    "deluxe-double-room-2": {
+      "url": "https://pix8.agoda.net/hotelImages/72049063/0/96b48bcdfa7e146af1b083651997bc5a.png",
+      "path": "stays/yashasvi-inn-puri/rooms/deluxe-double-room-2.jpg",
+      "page": "https://www.agoda.com/search?selectedproperty=72049063",
+      "label": "Deluxe"
     }
   }
 }

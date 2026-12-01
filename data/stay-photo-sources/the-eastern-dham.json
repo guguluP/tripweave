@@ -1,0 +1,53 @@
+{
+  "images": [],
+  "rooms": {
+    "standard-non-sea-view-room": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/63277e06974800193604fe2d20ad8954_cPNVnX.jpg",
+      "path": "stays/the-eastern-dham/rooms/standard-non-sea-view-room.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Standard Double Room"
+    },
+    "standard-non-sea-view-room-2": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/e485c312191906d16c7508d0e9ed841a_TEmKir.jpg",
+      "path": "stays/the-eastern-dham/rooms/standard-non-sea-view-room-2.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Standard Double Room"
+    },
+    "standard-non-sea-view-room-3": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/bafa3d8a721f9a08e51e96637e7d7f5b_GtcaRq.jpg",
+      "path": "stays/the-eastern-dham/rooms/standard-non-sea-view-room-3.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Standard Double Room"
+    },
+    "executive-side-sea-view-room-with-balcony": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/e9b241d650182e447e0229de82af1eea_jBwPJB.jpg",
+      "path": "stays/the-eastern-dham/rooms/executive-side-sea-view-room-with-balcony.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Side Sea View Double Room"
+    },
+    "executive-side-sea-view-room-with-balcony-2": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/441eef05a78b6a128ab367cb2b2f6933_EhTaL1.jpg",
+      "path": "stays/the-eastern-dham/rooms/executive-side-sea-view-room-with-balcony-2.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Side Sea View Double Room"
+    },
+    "executive-front-sea-view-room": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/ff82681bb9b1499300fe18580f8ebd3d_CZwKib.jpg",
+      "path": "stays/the-eastern-dham/rooms/executive-front-sea-view-room.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Executive Sea View King Room"
+    },
+    "executive-front-sea-view-room-2": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/91464c02111acc404b9816017c414aed_Y8zvUJ.jpg",
+      "path": "stays/the-eastern-dham/rooms/executive-front-sea-view-room-2.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Executive Sea View King Room"
+    },
+    "executive-front-sea-view-room-3": {
+      "url": "https://rukmini-ct.flixcart.com/w_1600,f_auto/ct-hotel-images/places/hotels/cms/5062/5062925/images/793ac8801216cd96e75114df19d9a6c6_VfPeYj.jpg",
+      "path": "stays/the-eastern-dham/rooms/executive-front-sea-view-room-3.jpg",
+      "page": "https://www.cleartrip.com/hotels/details/5062925",
+      "label": "Executive Sea View King Room"
+    }
+  }
+}

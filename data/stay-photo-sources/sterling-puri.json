@@ -192,6 +192,12 @@
       "path": "stays/sterling-puri/rooms/sea-view-privilege-suite-with-balcony-2.jpg",
       "page": "https://www.agoda.com/partners/partnersearch.aspx?hid=271668",
       "label": "Sea View Privilege suite with Balcony - Bedroom"
+    },
+    "garden-view-privilege-suite-with-balcony": {
+      "url": "https://aw-d.tripcdn.com/images/0582312000sncpcqk8A04.jpg",
+      "path": "stays/sterling-puri/rooms/garden-view-privilege-suite-with-balcony.jpg",
+      "page": "https://in.trip.com/hotels/puri-hotel-detail-3723362/sterling-puri/",
+      "label": "Garden View Privilege Suite With Balcony"
     }
   }
 }
