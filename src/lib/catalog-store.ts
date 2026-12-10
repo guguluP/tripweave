@@ -9,7 +9,10 @@ export type CatalogOverlay = {
   guestCount?: number;
 };
 
+import type { StayFacts } from "./stay-listing.ts";
+
 let rows: CatalogOverlay[] = [];
+let facts: StayFacts[] = [];
 const listeners = new Set<() => void>();
 
 export function catalogOverlays() {
@@ -22,6 +25,19 @@ export function overlayFor(packageId: string) {
 
 export function setCatalogOverlays(next: CatalogOverlay[]) {
   rows = next;
+  for (const listener of listeners) listener();
+}
+
+export function stayFacts() {
+  return facts;
+}
+
+export function factsFor(packageId: string) {
+  return facts.find((row) => row.packageId === packageId) ?? null;
+}
+
+export function setStayFacts(next: StayFacts[]) {
+  facts = next;
   for (const listener of listeners) listener();
 }
 

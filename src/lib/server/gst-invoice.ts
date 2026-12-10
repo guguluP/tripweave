@@ -1,5 +1,6 @@
 import { deskFor } from "../hotel-desk.ts";
 import { readMeta } from "../booking-meta.ts";
+import { propertyGstSplit, type StayFacts } from "../stay-listing.ts";
 import type { BookingRow } from "@/lib/server/bookings";
 
 export type InvoiceSeller = {
@@ -77,7 +78,32 @@ function pdfEscape(text: string): string {
 }
 
 /** Minimal single-page PDF (Helvetica). No external PDF dependency. */
-export function buildGstInvoicePdf(booking: BookingRow): Uint8Array {
+export function propertyInvoiceLines(booking: BookingRow, property: StayFacts | null | undefined): string[] {
+  if (!property) return [];
+  const split = propertyGstSplit({
+    amountInr: booking.amountInr,
+    pricePerNight: property.pricePerNight,
+    tariffBeforeTax: property.tariffBeforeTax,
+    gstin: property.gstin,
+    addr1: property.addr1,
+  });
+  if (!split) return [];
+  const address = [property.addr1, property.city, property.province, property.postalCode].filter(Boolean).join(", ");
+  return [
+    "",
+    "Accommodation",
+    property.legalName || property.name,
+    address,
+    `GSTIN ${property.gstin}`,
+    `Place of supply ${property.province || "Odisha"}`,
+    `SAC ${split.sac}`,
+    `Taxable value INR ${split.taxableInr.toLocaleString("en-IN")}`,
+    `CGST @ ${split.rate / 2}% INR ${split.cgstInr.toLocaleString("en-IN")}`,
+    `SGST @ ${split.rate / 2}% INR ${split.sgstInr.toLocaleString("en-IN")}`,
+  ];
+}
+
+export function buildGstInvoicePdf(booking: BookingRow, property?: StayFacts | null): Uint8Array {
   const seller = invoiceSeller();
   const lines = invoiceLines(booking);
   const desk = deskFor(booking.packageId);
@@ -116,6 +142,7 @@ export function buildGstInvoicePdf(booking: BookingRow): Uint8Array {
     "",
     "This is a TripWeave payment receipt for the stay recorded above.",
     "It is GST-compliant only when TW_GSTIN and TW_GST_RATE are configured.",
+    ...propertyInvoiceLines(booking, property),
   ].filter((line) => line !== undefined);
 
   const contentLines: string[] = ["BT", "/F1 11 Tf", "50 780 Td", "14 TL"];

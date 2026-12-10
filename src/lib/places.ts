@@ -1,4 +1,5 @@
 import { EXTRA_STAYS } from "./packages-data-c.ts";
+import { factsFor } from "./catalog-store.ts";
 
 export type Pin = { id: string; label: string; lat: number; lng: number; kind: "stay" | "temple" | "station" | "beach" };
 
@@ -35,10 +36,18 @@ const STAYS: Record<string, { lat: number; lng: number }> = {
 };
 
 
+export function hasCatalogPin(packageId: string): boolean {
+  return Object.prototype.hasOwnProperty.call(STAYS, packageId);
+}
+
 export function stayPin(packageId: string, name: string): Pin | null {
   const at = STAYS[packageId];
-  if (!at) return null;
-  return { id: packageId, label: name, ...at, kind: "stay" };
+  if (at) return { id: packageId, label: name, ...at, kind: "stay" };
+  const facts = factsFor(packageId);
+  if (facts?.status === "published" && facts.latitude != null && facts.longitude != null) {
+    return { id: packageId, label: name, lat: facts.latitude, lng: facts.longitude, kind: "stay" };
+  }
+  return null;
 }
 
 export function mapFrame(pins: Pin[]) {

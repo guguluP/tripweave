@@ -46,6 +46,11 @@ export function assertDeskTokenForPackage(token: string, packageId: string): boo
   return packageIdsForDeskToken(token).includes(packageId);
 }
 
+/** SHA-256 of a desk key. Stored in desk_keys. The raw key is not stored. */
+export function deskTokenHash(token: string): string {
+  return nodeCrypto.createHash("sha256").update(token.trim()).digest("hex");
+}
+
 /** Constant-time string compare. Hashing first keeps the compare length-independent. */
 function safeEqual(a: string, b: string): boolean {
   const left = nodeCrypto.createHash("sha256").update(a).digest();

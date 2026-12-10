@@ -2,7 +2,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Compass, Map, UserRound, WalletCards } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { loadCatalog } from "@/lib/server/catalog";
-import { setCatalogOverlays } from "@/lib/catalog-store";
+import { loadStayFacts } from "@/lib/server/stay-listing";
+import { setCatalogOverlays, setStayFacts } from "@/lib/catalog-store";
 import { BrandLockup } from "@/components/logo";
 import { AuthSlot } from "@/components/auth-slot";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,12 @@ export function Shell({
         setCatalogTick((n) => n + 1);
       })
       .catch(() => undefined);
+    loadStayFacts()
+      .then((rows) => {
+        setStayFacts(rows);
+        setCatalogTick((n) => n + 1);
+      })
+      .catch(() => undefined);
   }, []);
 
   if (bare) {
@@ -49,7 +56,7 @@ export function Shell({
                 key={l.to}
                 to={l.to}
                 className={cn(
-                  "relative text-sm font-medium text-muted transition-colors duration-150 hover:text-fg",
+                  "group relative text-sm font-medium text-muted transition-colors duration-150 hover:text-fg",
                   pathname === l.to && "text-fg",
                 )}
               >
@@ -57,7 +64,7 @@ export function Shell({
                 <span
                   className={cn(
                     "absolute -bottom-1.5 left-0 h-px w-full origin-left bg-current transition-transform duration-300 ease-out",
-                    pathname === l.to ? "scale-x-100" : "scale-x-0",
+                    pathname === l.to ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                   )}
                 />
               </Link>

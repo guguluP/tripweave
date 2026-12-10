@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getSessionUser } from "@/lib/auth/verify.server";
 import { memoryBookingsFor } from "@/lib/booking-memory";
 import { buildGstInvoicePdf, invoiceFilename } from "@/lib/server/gst-invoice";
+import { loadPropertyFacts } from "@/lib/server/stay-listing";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { sbListBookings } from "@/lib/supabase/bookings";
 
@@ -28,7 +29,8 @@ export const Route = createFileRoute("/api/invoice/$code")({
           return Response.json({ error: "Invoice not found for this account." }, { status: 404 });
         }
 
-        const pdf = buildGstInvoicePdf(booking);
+        const property = await loadPropertyFacts(booking.packageId);
+        const pdf = buildGstInvoicePdf(booking, property);
         return new Response(Buffer.from(pdf), {
           status: 200,
           headers: {

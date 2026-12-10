@@ -4,7 +4,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DEFAULT_BRIEF, formatMoney, guestsPhrase, loadBrief, nightsPhrase } from "@/lib/packages";
+import { DEFAULT_BRIEF, formatMoney, getPackage, guestsPhrase, loadBrief, nightsPhrase } from "@/lib/packages";
 import { listBookings, type BookingRow } from "@/lib/server/bookings";
 import { deskFor, hotelMailto } from "@/lib/hotel-desk";
 import { readMeta } from "@/lib/booking-meta";
@@ -218,6 +218,14 @@ function VoucherPage() {
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Legal name</dt>
                 <dd className="text-right">{desk.legalName}</dd>
+              </div>
+            ) : null}
+            {getPackage(booking.packageId)?.listing?.addr1 ? (
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Address</dt>
+                <dd className="text-right">
+                  {getPackage(booking.packageId)?.listing?.addr1}, {getPackage(booking.packageId)?.listing?.city}
+                </dd>
               </div>
             ) : null}
             <div className="flex justify-between gap-3">

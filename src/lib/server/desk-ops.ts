@@ -9,7 +9,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SUPABASE_WRITE_GATE } from "@/lib/supabase/write-gate";
 import { assertPartnerStay } from "@/lib/server/partner";
 import { packageIdsForPartner } from "@/lib/partner-access";
-import { assertDeskTokenForPackage, packageIdsForDeskToken, verifyDeskAction } from "@/lib/server/desk-auth";
+import { assertDeskTokenForPackage, verifyDeskAction } from "@/lib/server/desk-auth";
+import { packagesForDeskToken } from "@/lib/server/stay-listing";
 import {
   listAllotment,
   listStopSell,
@@ -42,7 +43,10 @@ export type DeskOpsBooking = {
 };
 
 async function assertDeskAccess(packageId: string, deskToken?: string) {
-  if (deskToken && assertDeskTokenForPackage(deskToken, packageId)) return { via: "token" as const };
+  if (deskToken) {
+    const open = await packagesForDeskToken(deskToken);
+    if (open.includes(packageId) || assertDeskTokenForPackage(deskToken, packageId)) return { via: "token" as const };
+  }
   try {
     await assertPartnerStay(packageId);
     return { via: "email" as const };
@@ -61,7 +65,7 @@ const rangeSchema = z.object({
 export const deskResolvePackages = createServerFn({ method: "POST" })
   .validator((data: unknown) => z.object({ deskToken: z.string().max(200).optional() }).parse(data))
   .handler(async ({ data }): Promise<string[]> => {
-    if (data.deskToken) return packageIdsForDeskToken(data.deskToken);
+    if (data.deskToken) return packagesForDeskToken(data.deskToken);
     const { getSessionUser } = await import("@/lib/auth/verify.server");
     const user = await getSessionUser();
     if (!user?.email) return [];

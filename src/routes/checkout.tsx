@@ -729,6 +729,11 @@ function CheckoutInner() {
                 One room price — guest count does not multiply it. Taxes included at checkout
                 {deskFor(pkg.id).gstin ? ` · GSTIN ${deskFor(pkg.id).gstin}` : " · GST as billed by the hotel"}.
               </p>
+              {pkg.listing ? (
+                <p className="text-xs text-muted">
+                  Check-in {pkg.listing.checkIn} · Check-out {pkg.listing.checkOut}
+                </p>
+              ) : null}
               <div className="flex justify-between border-t border-border pt-2 font-medium">
                 <dt>Total</dt>
                 <dd className="tabular-nums">

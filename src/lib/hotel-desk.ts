@@ -1,4 +1,5 @@
 import { RAW_C } from "./packages-data-c.ts";
+import { factsFor } from "./catalog-store.ts";
 
 /** lead_only: companions give a name and age band. all_adults_id: each adult also gives an ID. */
 export type GuestDetailsPolicy = "lead_only" | "all_adults_id";
@@ -112,15 +113,23 @@ export const HOTEL_DESKS: Record<string, HotelDesk> = {
 
 export function deskFor(packageId: string): HotelDesk {
   const found = HOTEL_DESKS[packageId];
-  if (!found) {
-    return {
-      packageId,
-      email: "desk@tripweave.app",
-      note: "TripWeave will forward this to the hotel",
-      guestDetails: "lead_only",
-    };
-  }
-  return { guestDetails: "lead_only", ...found };
+  const base: HotelDesk = found
+    ? { guestDetails: "lead_only", ...found }
+    : {
+        packageId,
+        email: "desk@tripweave.app",
+        note: "TripWeave will forward this to the hotel",
+        guestDetails: "lead_only",
+      };
+  const facts = factsFor(packageId);
+  if (!facts) return base;
+  return {
+    ...base,
+    email: facts.deskEmail || base.email,
+    phone: facts.phoneE164 || base.phone,
+    legalName: facts.legalName || base.legalName,
+    gstin: facts.gstin || undefined,
+  };
 }
 
 export function hotelMailto(input: {

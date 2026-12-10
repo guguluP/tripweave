@@ -1,9 +1,10 @@
 import { trustScoreForPackage } from "./trust-score.ts";
-import { overlayFor } from "./catalog-store.ts";
+import { factsFor, overlayFor, stayFacts } from "./catalog-store.ts";
 import { attachPropertyMedia } from "./property-media.ts";
 import { RAW } from "./packages-data.ts";
 import { EXTRA_STAYS } from "./packages-data-c.ts";
 import { getOrigin, type ArriveBy, type OriginId } from "./origins.ts";
+import { isGuestVisible, type StayFacts } from "./stay-listing.ts";
 
 export type Vibe = "culture" | "beach" | "relax" | "adventure";
 export type StayArea =
@@ -110,6 +111,17 @@ export type StayPackage = {
   fit?: TravellerFit[];
   /** Official booking page. When set, TripWeave does not take payment for this stay. */
   externalBookingUrl?: string;
+  /** Hotel-saved address and house rules. Absent until the desk saves them. */
+  listing?: {
+    addr1: string;
+    city: string;
+    province: string;
+    postalCode: string;
+    checkIn: string;
+    checkOut: string;
+    smoking: "no" | "designated";
+    pets: "no" | "on-request" | "yes";
+  };
 };
 
 export type Brief = {
@@ -250,12 +262,146 @@ export const PACKAGES: StayPackage[] = RAW.map((p) => {
   };
 });
 
+function photoSrc(photo: StayFacts["photos"][number]): string {
+  return photo.displayPath || photo.path;
+}
+
+function applyStayFacts(pkg: StayPackage): StayPackage {
+  const facts = factsFor(pkg.id);
+  if (!facts || !isGuestVisible(facts.status)) return pkg;
+  let next = pkg;
+  if (facts.pricePerNight && facts.pricePerNight > 0) {
+    next = {
+      ...next,
+      pricePerNight: facts.pricePerNight,
+      priceFrom: facts.pricePerNight,
+      pricePerPerson: facts.pricePerNight * next.nights,
+    };
+  }
+  if (facts.name.trim()) next = { ...next, name: facts.name };
+  if (facts.includes.length) next = { ...next, includes: [...facts.includes] };
+  if (facts.rooms.length) {
+    next = {
+      ...next,
+      rooms: facts.rooms.map((room) => {
+        const previous = pkg.rooms.find((item) => item.id === room.id);
+        const prior = previous?.images ?? (previous?.image ? [previous.image] : []);
+        const uploaded = facts.photos.filter((photo) => photo.roomId === room.id).map(photoSrc);
+        const images = [...prior];
+        for (const src of uploaded) {
+          if (!images.includes(src)) images.push(src);
+        }
+        return {
+          id: room.id,
+          name: room.name,
+          summary: room.privateBathroom ? `${room.bed} · Private bathroom` : room.bed,
+          deltaPerNight: room.deltaPerNight,
+          occupancy: room.occupancy,
+          image: images[0] ?? previous?.image ?? "",
+          images,
+        };
+      }),
+    };
+  }
+  const propertyPhotos = facts.photos.filter((photo) => !photo.roomId).map(photoSrc);
+  if (propertyPhotos.length) {
+    const images = [...next.images];
+    for (const src of propertyPhotos) {
+      if (!images.includes(src)) images.push(src);
+    }
+    next = images.length
+      ? { ...next, image: images[0] ?? next.image, images }
+      : { ...next, image: propertyPhotos[0] ?? "", images: propertyPhotos };
+  }
+  next = {
+    ...next,
+    listing: {
+      addr1: facts.addr1,
+      city: facts.city,
+      province: facts.province,
+      postalCode: facts.postalCode,
+      checkIn: facts.policies.checkIn,
+      checkOut: facts.policies.checkOut,
+      smoking: facts.policies.smoking,
+      pets: facts.policies.pets,
+    },
+  };
+  return next;
+}
+
+function areaForCity(city: string): StayArea {
+  if (city === "Konark") return "konark";
+  if (city === "Satapada") return "chilika";
+  return "marine-drive";
+}
+
+export function packageFromFacts(facts: StayFacts): StayPackage {
+  const price = facts.pricePerNight ?? 0;
+  const propertyPhotos = facts.photos.filter((photo) => !photo.roomId).map(photoSrc);
+  const rooms = facts.rooms.map((room) => {
+    const images = facts.photos.filter((photo) => photo.roomId === room.id).map(photoSrc);
+    return {
+      id: room.id,
+      name: room.name,
+      summary: room.privateBathroom ? `${room.bed} · Private bathroom` : room.bed,
+      deltaPerNight: room.deltaPerNight,
+      occupancy: room.occupancy,
+      image: images[0] ?? "",
+      images,
+    };
+  });
+  const base: StayPackage = {
+    id: facts.packageId,
+    name: facts.name,
+    destination: facts.city || "Puri",
+    country: "India",
+    nights: 2,
+    nightsMin: 1,
+    nightsMax: 14,
+    pricePerNight: price,
+    pricePerPerson: price * 2,
+    priceFrom: price,
+    trust: 0,
+    trustScore: 0,
+    reviews: 0,
+    budget: price < 2500 ? "value" : price < 6000 ? "mid" : "premium",
+    vibe: "beach",
+    style: ["couple", "family"],
+    summary: facts.name,
+    image: propertyPhotos[0] ?? "",
+    images: propertyPhotos,
+    videos: [],
+    rooms,
+    neighborhood: facts.addr1 || facts.city || "Puri",
+    area: areaForCity(facts.city),
+    nearStation: false,
+    hasAirportTransfer: false,
+    includes: [...facts.includes],
+    days: [
+      { title: "Arrive", base: "Check in and settle.", options: [] },
+      { title: "Depart", base: "Checkout.", options: [] },
+    ],
+    listing: {
+      addr1: facts.addr1,
+      city: facts.city,
+      province: facts.province,
+      postalCode: facts.postalCode,
+      checkIn: facts.policies.checkIn,
+      checkOut: facts.policies.checkOut,
+      smoking: facts.policies.smoking,
+      pets: facts.policies.pets,
+    },
+  };
+  return { ...base, trustScore: 0 };
+}
+
 function withCatalog(pkg: StayPackage): StayPackage {
   const overlay = overlayFor(pkg.id);
   let next = pkg;
   if (!overlay) {
     const liveOnly = liveTrustScores.get(pkg.id);
-    return liveOnly == null ? pkg : { ...pkg, trustScore: liveOnly };
+    next = liveOnly == null ? pkg : { ...pkg, trustScore: liveOnly };
+    return applyStayFacts(next);
   }
   if (overlay.pricePerNight && overlay.pricePerNight > 0) {
     next = {
@@ -297,16 +443,24 @@ function withCatalog(pkg: StayPackage): StayPackage {
   }
   const live = liveTrustScores.get(pkg.id);
   if (live != null) next = { ...next, trustScore: live };
-  return next;
+  return applyStayFacts(next);
 }
 
 export function listPackages() {
-  return PACKAGES.map(withCatalog);
+  const base = PACKAGES.map(withCatalog);
+  const known = new Set(PACKAGES.map((pkg) => pkg.id));
+  const extras = stayFacts()
+    .filter((row) => row.status === "published" && !known.has(row.packageId))
+    .map(packageFromFacts);
+  return [...base, ...extras];
 }
 
 export function getPackage(id: string) {
   const pkg = PACKAGES.find((p) => p.id === id);
-  return pkg ? withCatalog(pkg) : undefined;
+  if (pkg) return withCatalog(pkg);
+  const facts = factsFor(id);
+  if (facts && facts.status === "published") return packageFromFacts(facts);
+  return undefined;
 }
 
 export function getRoom(pkg: StayPackage, roomId?: string | null): RoomType {

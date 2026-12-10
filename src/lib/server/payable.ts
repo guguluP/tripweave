@@ -6,6 +6,7 @@ import { readMeta } from "@/lib/booking-meta";
 import { checkInRefusal } from "@/lib/check-in";
 import { refreshStayInventory } from "@/lib/server/occupancy";
 import { holdIdsForCheckout } from "@/lib/server/room-holds";
+import { ensurePublicStayFacts } from "@/lib/server/stay-listing";
 
 export { priceFromQuote };
 
@@ -57,6 +58,7 @@ export type PayableQuote =
 
 /** Single source of truth for what the guest must pay. Never trust client totals. */
 export async function computePayable(input: PayableInput): Promise<PayableQuote> {
+  await ensurePublicStayFacts();
   const pkg = getPackage(input.packageId);
   if (!pkg) return { ok: false, message: "Stay not found." };
   const refused = checkInRefusal(input.checkIn, todayIso());

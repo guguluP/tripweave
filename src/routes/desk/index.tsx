@@ -24,6 +24,7 @@ import { pushBanner } from "@/lib/banners";
 import { pageHead } from "@/lib/page-title";
 import { deskFor } from "@/lib/hotel-desk";
 import { Stagger } from "@/components/motion";
+import { DeskListing } from "@/components/desk-listing";
 import {
   DeskBookingsSkeleton,
   DeskBookingsTable,
@@ -69,6 +70,8 @@ function DeskPortal() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("Room held for this confirmation code.");
   const [filter, setFilter] = useState<StayFilter>("all");
+  const [extraNames, setExtraNames] = useState<Record<string, string>>({});
+  const [listingRooms, setListingRooms] = useState<{ id: string; name: string }[] | null>(null);
 
   const pkg = getPackage(packageId);
   const from = todayIso();
@@ -130,6 +133,10 @@ function DeskPortal() {
 
   const foreignStay = useMemo(() => foreignCodes(foreignGuests), [foreignGuests]);
   const stays = useMemo(() => PACKAGES.filter((s) => allowed?.includes(s.id)), [allowed]);
+  const extraIds = (allowed ?? []).filter((id) => !stays.some((stay) => stay.id === id));
+  const roomChoices = listingRooms?.length
+    ? listingRooms
+    : (pkg?.rooms ?? []).map((room) => ({ id: room.id, name: room.name }));
 
   const pending = bookings.filter((b) => b.status === "paid").length;
   const confirmed = bookings.filter(
@@ -373,6 +380,11 @@ function DeskPortal() {
                       {stay.name}
                     </option>
                   ))}
+                  {extraIds.map((id) => (
+                    <option key={id} value={id}>
+                      {extraNames[id] ?? id}
+                    </option>
+                  ))}
                 </DeskSelect>
               </Label>
               <Button
@@ -412,6 +424,19 @@ function DeskPortal() {
           </p>
         ) : null}
 
+        {packageId && token.trim() ? (
+          <DeskListing
+            token={token.trim()}
+            packageId={packageId}
+            onAdded={(id, stayName) => {
+              setExtraNames((current) => ({ ...current, [id]: stayName }));
+              setAllowed((ids) => (ids?.includes(id) ? ids : [...(ids ?? []), id]));
+              setPackageId(id);
+            }}
+            onRooms={setListingRooms}
+          />
+        ) : null}
+
         <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:items-stretch">
           <Card className="flex h-full flex-col space-y-3 p-5 shadow-none">
             <h2 className="font-display text-xl">Units for one night</h2>
@@ -422,7 +447,7 @@ function DeskPortal() {
                 value={roomId}
                 onChange={(e) => setRoomId(e.target.value)}
               >
-                {(pkg?.rooms ?? []).map((room) => (
+                {roomChoices.map((room) => (
                   <option key={room.id} value={room.id}>
                     {room.name}
                   </option>

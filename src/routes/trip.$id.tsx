@@ -429,8 +429,16 @@ function TripDetail() {
             <h1 className="font-display text-4xl text-fg">{pkg.name}</h1>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
               <MapPin className="size-3.5" />
-              {pkg.neighborhood} · {pkg.nightsMin}–{pkg.nightsMax} nights
+              {pkg.listing?.addr1
+                ? `${pkg.listing.addr1}, ${pkg.listing.city} ${pkg.listing.postalCode}`
+                : pkg.neighborhood}{" "}
+              · {pkg.nightsMin}–{pkg.nightsMax} nights
             </p>
+            {pkg.listing ? (
+              <p className="mt-1 text-sm text-muted">
+                Check-in {pkg.listing.checkIn} · Check-out {pkg.listing.checkOut}
+              </p>
+            ) : null}
           </Stagger>
           <div className="contents lg:hidden">
           <TrustMeter
