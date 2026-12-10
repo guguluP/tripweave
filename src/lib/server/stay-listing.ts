@@ -184,7 +184,8 @@ const saveSchema = z.object({
 });
 
 export const loadStayFacts = createServerFn({ method: "GET" }).handler(async (): Promise<StayFacts[]> => {
-  return (await readFacts({ public: true })) ?? [];
+  // Every visitor gets this list. The reservation email is where desk notices go, so it stays on the server.
+  return ((await readFacts({ public: true })) ?? []).map((row) => ({ ...row, deskEmail: "" }));
 });
 
 export const deskLoadListing = createServerFn({ method: "POST" })

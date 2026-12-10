@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 import { checkoutReady } from "./checkout-ready.ts";
 import { emptyTraveler, type Traveler } from "./travelers.ts";
 
-const future = "2026-12-01";
+// Always ahead of today, so the test does not expire.
+const future = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
 
 function lead(patch: Partial<Traveler> = {}): Traveler {
   return emptyTraveler(
