@@ -24,8 +24,7 @@ function DeskActionPage() {
   return (
     <Shell>
       <DeskGate
-        title="Confirm or decline this stay"
-        body="This one-time link was emailed when the guest paid. It does not require the desk portal token."
+        title="Confirm or decline"
       >
         {!t ? (
           <p className="mt-4 text-sm text-danger" role="alert">

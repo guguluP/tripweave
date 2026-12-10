@@ -1,9 +1,10 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DigitPop } from "@/components/motion";
+import { Choice } from "@/components/plan-city-menu";
 import { formatCheckInLabel } from "@/components/stay-quote";
 import { stayStatusLabel } from "@/lib/refund-policy";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,132 @@ export function DeskSelect({ className, ...props }: ComponentProps<"select">) {
   return <select className={cn(deskSelectClass, className)} {...props} />;
 }
 
+export function DeskPick({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label?: string;
+  value: string;
+  options: { id: string; label: string }[];
+  onChange: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const current = options.find((option) => option.id === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("mousedown", close);
+    return () => window.removeEventListener("mousedown", close);
+  }, [open]);
+
+  if (options.length > 0 && options.length <= 6) {
+    return (
+      <div>
+        {label ? <p className="text-sm font-medium">{label}</p> : null}
+        <div className={cn("grid grid-cols-2 gap-2", label && "mt-2")}>
+          {options.map((option) => (
+            <Choice
+              key={option.id}
+              selected={option.id === value}
+              title={option.label}
+              onClick={() => onChange(option.id)}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={box} className="relative">
+      {label ? <p className="text-sm font-medium">{label}</p> : null}
+      <button
+        type="button"
+        className="mt-2 flex min-h-14 w-full items-center justify-between rounded-lg border border-border bg-elevated px-4 text-left"
+        aria-expanded={open}
+        onClick={() => setOpen((next) => !next)}
+      >
+        <span className="font-medium">{current?.label ?? "Choose"}</span>
+        <span className="text-muted" aria-hidden>
+          ▾
+        </span>
+      </button>
+      {open ? (
+        <div className="absolute z-40 mt-2 max-h-72 w-full overflow-auto rounded-lg border border-border bg-bg p-2 shadow-soft">
+          {options.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={cn(
+                "w-full rounded-md px-3 py-3 text-left text-sm",
+                option.id === value ? "bg-surface font-medium" : "hover:bg-surface",
+              )}
+              onClick={() => {
+                onChange(option.id);
+                setOpen(false);
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function DeskStepper({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (next: number) => void;
+}) {
+  const next = Number.isFinite(value) ? value : min;
+  return (
+    <div>
+      <p className="text-sm font-medium">{label}</p>
+      <div className="mt-2 flex items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={`Fewer ${label.toLowerCase()}`}
+          disabled={next <= min}
+          onClick={() => onChange(Math.max(min, next - 1))}
+        >
+          −
+        </Button>
+        <span className="min-w-10 text-center font-display text-2xl tabular-nums">
+          <DigitPop value={next} />
+        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={`More ${label.toLowerCase()}`}
+          disabled={next >= max}
+          onClick={() => onChange(Math.min(max, next + 1))}
+        >
+          +
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function deskStatusTone(status: string) {
   if (status === "paid") return "awaiting";
   if (status === "desk_confirmed" || status === "confirmed") return "ok";
@@ -51,7 +178,7 @@ export function deskStatusTone(status: string) {
 }
 
 const TONE_CLASS: Record<string, string> = {
-  awaiting: "border-[#c4852a]/30 bg-[#c4852a]/10 text-[#7a4e10]",
+  awaiting: "border-primary/30 bg-primary/10 text-primary",
   ok: "border-ok/25 bg-ok/10 text-ok",
   danger: "border-danger/25 bg-danger/10 text-danger",
   muted: "border-border bg-surface text-muted",
@@ -160,7 +287,7 @@ export function DeskEmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-elevated px-6 py-10 text-center">
+    <div className="rounded-xl border border-border bg-elevated px-6 py-10 text-center shadow-none">
       <p className="font-display text-xl">{title}</p>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted">{body}</p>
       {children}

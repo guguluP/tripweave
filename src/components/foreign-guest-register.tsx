@@ -3,6 +3,7 @@ import { formIiiCsv, formIiiFilename, type FormIiiRow } from "@/lib/form-iii-csv
 import { getPackage, nightsPhrase } from "@/lib/packages";
 import type { ForeignGuestRow } from "@/lib/server/guest-arrivals";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { formatDeskDate } from "@/components/desk-ui";
 
 export function foreignCodes(rows: ForeignGuestRow[]): Set<string> {
@@ -46,13 +47,10 @@ export function ForeignGuestRegister({
   };
 
   return (
-    <section className="mt-10 rounded-xl border border-border bg-elevated p-5">
-      <h2 className="font-display text-xl">Foreign guests: Form III due within 24 h of arrival</h2>
-      <p className="mt-1 text-sm text-muted">
-        The hotel files Form III. TripWeave does not. This worksheet is not the statutory record.
-        Copy the passport and visa numbers from the passport at check-in. The street address is left
-        blank.
-      </p>
+    <Card className="mt-10 p-5 shadow-none">
+      <p className="eyebrow">Form III</p>
+      <h2 className="mt-1 font-display text-xl">Foreign guests</h2>
+      <p className="mt-1 text-sm text-muted">The hotel files Form III. TripWeave does not.</p>
       <p className="mt-2 text-sm">
         <a className="underline" href="https://indianfrro.gov.in/frro/FormC">
           indianfrro.gov.in/frro/FormC
@@ -102,6 +100,6 @@ export function ForeignGuestRegister({
           </table>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

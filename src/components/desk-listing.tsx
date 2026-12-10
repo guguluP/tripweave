@@ -18,7 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DeskSelect } from "@/components/desk-ui";
+import { cn } from "@/lib/utils";
+import { DeskPick, DeskStepper } from "@/components/desk-ui";
+import { IncludeChip } from "@/components/include-chip";
 
 type RoomDraft = StayFacts["rooms"][number];
 
@@ -258,7 +260,10 @@ export function DeskListing({
   return (
     <Card className="mt-8 space-y-4 p-5 shadow-none">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-xl">Listing</h2>
+        <div>
+          <p className="eyebrow">Listing</p>
+          <h2 className="mt-1 font-display text-xl">The stay</h2>
+        </div>
         {score ? <p className="text-sm text-muted">{score}</p> : null}
         {preview ? <p className="w-full text-sm text-muted">{preview}</p> : null}
       </div>
@@ -267,14 +272,17 @@ export function DeskListing({
           Name
           <Input className="mt-1" value={name} onChange={(event) => setName(event.target.value)} />
         </Label>
-        <Label>
-          Category
-          <DeskSelect className="mt-1" value={category} onChange={(event) => setCategory(event.target.value as StayFacts["category"])}>
-            {["Hotel", "Resort", "Guest house", "Homestay", "Heritage"].map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </DeskSelect>
-        </Label>
+        <div className="sm:col-span-2">
+          <DeskPick
+            label="Category"
+            value={category}
+            options={["Hotel", "Resort", "Guest house", "Homestay", "Heritage"].map((item) => ({
+              id: item,
+              label: item,
+            }))}
+            onChange={(id) => setCategory(id as StayFacts["category"])}
+          />
+        </div>
         <Label>
           Legal name
           <Input className="mt-1" value={legalName} onChange={(event) => setLegalName(event.target.value)} />
@@ -295,15 +303,14 @@ export function DeskListing({
           Street
           <Input className="mt-1" value={addr1} onChange={(event) => setAddr1(event.target.value)} />
         </Label>
-        <Label>
-          City
-          <DeskSelect className="mt-1" value={city} onChange={(event) => setCity(event.target.value)}>
-            <option value="">City</option>
-            {["Puri", "Konark", "Satapada"].map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </DeskSelect>
-        </Label>
+        <div className="sm:col-span-2">
+          <DeskPick
+            label="City"
+            value={city}
+            options={["Puri", "Konark", "Satapada"].map((item) => ({ id: item, label: item }))}
+            onChange={setCity}
+          />
+        </div>
         <Label>
           State
           <Input className="mt-1" value={province} onChange={(event) => setProvince(event.target.value)} />
@@ -337,98 +344,130 @@ export function DeskListing({
           </>
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant={formIii ? "default" : "outline"} onClick={() => setFormIii((value) => !value)}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Button type="button" variant={formIii ? "default" : "outline"} onClick={() => setFormIii((value) => !value)}>
           Form III user
         </Button>
-        <Label className="flex items-center gap-2 text-sm">
+        <Label>
           Check-in
-          <Input className="w-28" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} />
+          <Input className="mt-1" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} />
         </Label>
-        <Label className="flex items-center gap-2 text-sm">
+        <Label>
           Check-out
-          <Input className="w-28" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
+          <Input className="mt-1" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
         </Label>
-        <DeskSelect value={smoking} onChange={(event) => setSmoking(event.target.value as StayFacts["policies"]["smoking"])}>
-          <option value="no">No smoking</option>
-          <option value="designated">Designated smoking</option>
-        </DeskSelect>
-        <DeskSelect value={pets} onChange={(event) => setPets(event.target.value as StayFacts["policies"]["pets"])}>
-          <option value="no">No pets</option>
-          <option value="on-request">Pets on request</option>
-          <option value="yes">Pets</option>
-        </DeskSelect>
+        <DeskPick
+          label="Smoking"
+          value={smoking}
+          options={[
+            { id: "no", label: "No smoking" },
+            { id: "designated", label: "Designated" },
+          ]}
+          onChange={(id) => setSmoking(id as StayFacts["policies"]["smoking"])}
+        />
+        <DeskPick
+          label="Pets"
+          value={pets}
+          options={[
+            { id: "no", label: "No pets" },
+            { id: "on-request", label: "On request" },
+            { id: "yes", label: "Pets" },
+          ]}
+          onChange={(id) => setPets(id as StayFacts["policies"]["pets"])}
+        />
       </div>
       <div className="flex flex-wrap gap-2">
         {INCLUDE_LABELS.map((label) => {
           const on = includes.includes(label);
           return (
-            <Button
+            <button
               key={label}
               type="button"
-              size="sm"
-              variant={on ? "default" : "outline"}
               aria-pressed={on}
-              onClick={() => setIncludes((current) => (current.includes(label) ? current.filter((item) => item !== label) : [...current, label]))}
+              className={cn(
+                "rounded-full transition-colors",
+                on ? "ring-2 ring-primary" : "opacity-55 hover:opacity-100",
+              )}
+              onClick={() =>
+                setIncludes((current) =>
+                  current.includes(label) ? current.filter((item) => item !== label) : [...current, label],
+                )
+              }
             >
-              {label}
-            </Button>
+              <IncludeChip label={label} />
+            </button>
           );
         })}
       </div>
       <div className="space-y-3">
         <h3 className="font-display text-lg">Rooms</h3>
         {rooms.map((room, index) => (
-          <div key={room.id} className="grid gap-2 sm:grid-cols-[1fr_5rem_6rem_7rem_auto]">
-            <Input
-              value={room.name}
-              aria-label="Room name"
-              onChange={(event) =>
-                setRooms((current) => current.map((item, itemIndex) => (itemIndex === index ? { ...item, name: event.target.value } : item)))
-              }
-            />
-            <Input
-              inputMode="numeric"
-              aria-label="Sleeps"
-              value={room.occupancy}
-              onChange={(event) =>
-                setRooms((current) =>
-                  current.map((item, itemIndex) => (itemIndex === index ? { ...item, occupancy: Number(event.target.value) } : item)),
-                )
-              }
-            />
-            <Input
-              inputMode="numeric"
-              aria-label="Nightly delta"
-              value={index === 0 ? 0 : room.deltaPerNight}
-              disabled={index === 0}
-              onChange={(event) =>
-                setRooms((current) =>
-                  current.map((item, itemIndex) => (itemIndex === index ? { ...item, deltaPerNight: Number(event.target.value) } : item)),
-                )
-              }
-            />
-            <DeskSelect
-              aria-label="Bed"
+          <div key={room.id} className="space-y-3 rounded-lg border border-border bg-surface p-3">
+            <div className="flex items-end gap-2">
+              <Label className="min-w-0 flex-1">
+                Room
+                <Input
+                  className="mt-1"
+                  value={room.name}
+                  onChange={(event) =>
+                    setRooms((current) =>
+                      current.map((item, itemIndex) =>
+                        itemIndex === index ? { ...item, name: event.target.value } : item,
+                      ),
+                    )
+                  }
+                />
+              </Label>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setRooms((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+              >
+                Remove
+              </Button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <DeskStepper
+                label="Sleeps"
+                value={room.occupancy}
+                min={1}
+                max={8}
+                onChange={(occupancy) =>
+                  setRooms((current) =>
+                    current.map((item, itemIndex) => (itemIndex === index ? { ...item, occupancy } : item)),
+                  )
+                }
+              />
+              <Label>
+                Nightly delta
+                <Input
+                  className="mt-2"
+                  inputMode="numeric"
+                  value={index === 0 ? 0 : room.deltaPerNight}
+                  disabled={index === 0}
+                  onChange={(event) =>
+                    setRooms((current) =>
+                      current.map((item, itemIndex) =>
+                        itemIndex === index ? { ...item, deltaPerNight: Number(event.target.value) } : item,
+                      ),
+                    )
+                  }
+                />
+              </Label>
+            </div>
+            <DeskPick
+              label="Bed"
               value={room.bed}
-              onChange={(event) =>
+              options={["King", "Queen", "Twin", "Double", "Single"].map((bed) => ({ id: bed, label: bed }))}
+              onChange={(id) =>
                 setRooms((current) =>
-                  current.map((item, itemIndex) => (itemIndex === index ? { ...item, bed: event.target.value as RoomDraft["bed"] } : item)),
+                  current.map((item, itemIndex) =>
+                    itemIndex === index ? { ...item, bed: id as RoomDraft["bed"] } : item,
+                  ),
                 )
               }
-            >
-              {["King", "Queen", "Twin", "Double", "Single"].map((bed) => (
-                <option key={bed}>{bed}</option>
-              ))}
-            </DeskSelect>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setRooms((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-            >
-              Remove
-            </Button>
+            />
           </div>
         ))}
         <Button
@@ -452,24 +491,29 @@ export function DeskListing({
           Add room
         </Button>
       </div>
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="space-y-4">
         <Label>
           Photo
           <Input className="mt-1" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
         </Label>
-        <DeskSelect value={tag} onChange={(event) => setTag(event.target.value as typeof tag)}>
-          {["Exterior", "Room", "Bathroom", "Lobby", "Dining", "Pool"].map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </DeskSelect>
-        <DeskSelect value={photoRoom} onChange={(event) => setPhotoRoom(event.target.value)}>
-          <option value="">Property</option>
-          {rooms.map((room) => (
-            <option key={room.id} value={room.id}>
-              {room.name || room.id}
-            </option>
-          ))}
-        </DeskSelect>
+        <DeskPick
+          label="Tag"
+          value={tag}
+          options={["Exterior", "Room", "Bathroom", "Lobby", "Dining", "Pool"].map((item) => ({
+            id: item,
+            label: item,
+          }))}
+          onChange={(id) => setTag(id as typeof tag)}
+        />
+        <DeskPick
+          label="For"
+          value={photoRoom}
+          options={[
+            { id: "", label: "Property" },
+            ...rooms.map((room) => ({ id: room.id, label: room.name || room.id })),
+          ]}
+          onChange={setPhotoRoom}
+        />
         <Button type="button" variant="outline" disabled={busy || !file} onClick={upload}>
           Upload
         </Button>

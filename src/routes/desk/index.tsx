@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Shell } from "@/components/shell";
+import { CheckInField } from "@/components/stay-quote";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -33,8 +34,9 @@ import {
   DeskErrorState,
   DeskGate,
   DeskPageSkeleton,
-  DeskSelect,
+  DeskPick,
   DeskStatCard,
+  DeskStepper,
   DeskStatusBadge,
   formatDeskDate,
   type DeskBookingView,
@@ -279,7 +281,7 @@ function DeskPortal() {
       <Shell>
         <DeskGate
           title="Open your desk"
-          body="This is for the hotel, not for guests. Paste the desk key TripWeave sent you. It opens only your property."
+          body="Hotel desk key"
         >
           <Label className="mt-6">
             Desk key
@@ -337,7 +339,7 @@ function DeskPortal() {
 
   return (
     <Shell>
-      <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
+      <div className="mx-auto max-w-6xl px-4 py-8 pb-36 md:py-10 lg:pb-10">
         <Stagger>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex min-w-0 items-start gap-4">
@@ -345,15 +347,15 @@ function DeskPortal() {
                 <img
                   src={pkg.image}
                   alt=""
-                  className="size-16 shrink-0 rounded-lg object-cover sm:size-[4.5rem]"
+                  className="size-16 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <div className="grid size-16 shrink-0 place-items-center rounded-lg bg-primary font-display text-2xl text-primary-fg sm:size-[4.5rem]">
+                <div className="grid size-16 shrink-0 place-items-center rounded-full bg-primary font-display text-2xl text-primary-fg">
                   {(pkg?.name ?? "D").charAt(0)}
                 </div>
               )}
               <div className="min-w-0">
-                <p className="eyebrow">Partner desk</p>
+                <p className="eyebrow">Hotel desk</p>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <h1 className="font-display text-3xl tracking-tight sm:text-4xl">
                     {pkg?.name ?? "Hotel desk"}
@@ -361,32 +363,20 @@ function DeskPortal() {
                   <DeskStatusBadge tone={hotelStatusTone}>{hotelStatus}</DeskStatusBadge>
                 </div>
                 {subtitle ? <p className="mt-2 text-sm text-muted">{subtitle}</p> : null}
-                <p className="mt-2 max-w-2xl text-sm text-muted">
-                  Set units per room per night, close dates (stop-sell), and confirm paid stays.
-                  Guests see “awaiting hotel confirmation” until you accept.
-                </p>
               </div>
             </div>
-            <div className="flex w-full shrink-0 flex-col gap-2 sm:max-w-xs lg:w-72">
-              <Label>
-                Property
-                <DeskSelect
-                  className="mt-1"
+            <div className="flex w-full shrink-0 flex-col gap-2 sm:max-w-xs lg:w-80">
+              {stays.length + extraIds.length > 1 ? (
+                <DeskPick
+                  label="Property"
                   value={packageId}
-                  onChange={(e) => setPackageId(e.target.value)}
-                >
-                  {stays.map((stay) => (
-                    <option key={stay.id} value={stay.id}>
-                      {stay.name}
-                    </option>
-                  ))}
-                  {extraIds.map((id) => (
-                    <option key={id} value={id}>
-                      {extraNames[id] ?? id}
-                    </option>
-                  ))}
-                </DeskSelect>
-              </Label>
+                  options={[
+                    ...stays.map((stay) => ({ id: stay.id, label: stay.name })),
+                    ...extraIds.map((id) => ({ id, label: extraNames[id] ?? id })),
+                  ]}
+                  onChange={setPackageId}
+                />
+              ) : null}
               <Button
                 type="button"
                 variant="ghost"
@@ -406,19 +396,14 @@ function DeskPortal() {
             value={pending}
             loading={bookingsLoading}
             emphasize={pending > 0}
-            hint={pending > 0 ? "Needs a confirm or decline" : undefined}
           />
           <DeskStatCard label="Hotel confirmed" value={confirmed} loading={bookingsLoading} />
           <DeskStatCard label="Checked in" value={checkedIn} loading={bookingsLoading} />
-          <DeskStatCard
-            label="Closed nights"
-            value={closedNightCount}
-            hint="Stop-sell in the next three weeks"
-          />
+          <DeskStatCard label="Closed nights" value={closedNightCount} />
         </div>
 
         {flagged > 0 ? (
-          <p className="mt-4 rounded-lg border border-[#c4852a]/30 bg-[#c4852a]/10 px-4 py-3 text-sm">
+          <p className="mt-4 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm">
             {flagged === 1 ? "1 paid stay is" : `${flagged} paid stays are`} still waiting past the
             confirmation window.
           </p>
@@ -440,48 +425,14 @@ function DeskPortal() {
         <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:items-stretch">
           <Card className="flex h-full flex-col space-y-3 p-5 shadow-none">
             <h2 className="font-display text-xl">Units for one night</h2>
-            <Label>
-              Room
-              <DeskSelect
-                className="mt-1"
-                value={roomId}
-                onChange={(e) => setRoomId(e.target.value)}
-              >
-                {roomChoices.map((room) => (
-                  <option key={room.id} value={room.id}>
-                    {room.name}
-                  </option>
-                ))}
-              </DeskSelect>
-            </Label>
-            <Label>
-              Night
-              <Input
-                className="mt-1"
-                type="date"
-                min={from}
-                value={night}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  if (next >= from) setNight(next);
-                }}
-              />
-            </Label>
-            <Label>
-              Units
-              <Input
-                className="mt-1"
-                type="number"
-                min={0}
-                max={40}
-                value={units}
-                onChange={(e) => setUnits(Number(e.target.value))}
-              />
-            </Label>
-            <p className="text-xs text-muted">
-              This count is only for {formatDeskDate(night)}. Other dates keep their own count.
-              Stays already booked for this night are left as they are.
-            </p>
+            <DeskPick
+              label="Room"
+              value={roomId}
+              options={roomChoices.map((room) => ({ id: room.id, label: room.name }))}
+              onChange={setRoomId}
+            />
+            <CheckInField label="Night" checkIn={night} minDate={from} onCheckIn={setNight} />
+            <DeskStepper label="Units" value={units} min={0} max={40} onChange={setUnits} />
             <Button
               type="button"
               className="self-start"
@@ -527,20 +478,8 @@ function DeskPortal() {
           </Card>
 
           <Card className="flex h-full flex-col space-y-3 p-5 shadow-none">
-            <h2 className="font-display text-xl">Stop-sell / close date</h2>
-            <Label>
-              Night
-              <Input
-                className="mt-1"
-                type="date"
-                min={from}
-                value={night}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  if (next >= from) setNight(next);
-                }}
-              />
-            </Label>
+            <h2 className="font-display text-xl">Stop-sell</h2>
+            <CheckInField label="Night" checkIn={night} minDate={from} onCheckIn={setNight} />
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -623,10 +562,6 @@ function DeskPortal() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="font-display text-2xl">Paid stays</h2>
-              <p className="mt-1 text-sm text-muted">
-                Paid and hotel-confirmed stays for this property. Email accept/decline links also
-                work.
-              </p>
             </div>
             <div
               className="flex flex-nowrap gap-1 overflow-x-auto rounded-lg border border-border bg-elevated p-1 scrollbar-hide"
@@ -664,13 +599,10 @@ function DeskPortal() {
             ) : bookings.length === 0 ? (
               <DeskEmptyState
                 title="No paid stays yet"
-                body="When a guest pays for this property, the stay appears here for you to confirm or decline."
+                body="Paid stays for this property show up here."
               />
             ) : visibleBookings.length === 0 ? (
-              <DeskEmptyState
-                title="No stays in this view"
-                body="Nothing matches the filter you picked. Choose All to see every paid stay."
-              />
+              <DeskEmptyState title="No stays in this view" body="Nothing in this filter." />
             ) : (
               <>
                 <div className="hidden md:block">
