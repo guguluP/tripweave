@@ -8,6 +8,7 @@ import { findOwnBookingByCode } from "@/lib/server/booking-lookup";
 import { puriBulletin } from "@/lib/server/local-conditions";
 import { roadLegs } from "@/lib/server/road-route";
 import { isVisitQuestion, knownVisitPlaceIds, visitTargets } from "@/lib/visit-places";
+import { ensurePublicStayFacts } from "@/lib/server/stay-listing";
 
 export type AskReplyInput = {
   question: string;
@@ -31,6 +32,7 @@ export type AskReplyInput = {
 
 /** Owned facts, one booking row, and the Puri bulletin only when the question asks for it. */
 export async function replyToAsk(input: AskReplyInput): Promise<AskReply> {
+  await ensurePublicStayFacts();
   const nationalities = (input.nationalities ?? []).filter((code) => isCountryCode(code));
   let packageId = input.packageId;
   let roomId = input.roomId;

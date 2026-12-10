@@ -5,6 +5,8 @@ import { deskFor } from "@/lib/hotel-desk";
 import { hasCatalogPin, stayPin } from "@/lib/places";
 import { pushBanner } from "@/lib/banners";
 import { readinessLine, type StayFacts } from "@/lib/stay-listing";
+import { setStayFacts, stayFacts } from "@/lib/catalog-store";
+import { savedListingLine } from "@/lib/ask-intents";
 import {
   deskAddStay,
   deskCommitPhoto,
@@ -90,6 +92,9 @@ export function DeskListing({
     setPets(row.policies.pets);
     setRooms(row.rooms);
     onRooms(row.rooms.map((room) => ({ id: room.id, name: room.name })));
+    if (row.status !== "draft") {
+      setStayFacts([...stayFacts().filter((item) => item.packageId !== row.packageId), row]);
+    }
   };
 
   useEffect(() => {
@@ -248,12 +253,14 @@ export function DeskListing({
   };
 
   const score = facts ? readinessLine(facts) : "";
+  const preview = facts && facts.status !== "draft" ? savedListingLine(packageId) : null;
 
   return (
     <Card className="mt-8 space-y-4 p-5 shadow-none">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl">Listing</h2>
         {score ? <p className="text-sm text-muted">{score}</p> : null}
+        {preview ? <p className="w-full text-sm text-muted">{preview}</p> : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Label>

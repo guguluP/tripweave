@@ -13,6 +13,7 @@ import {
   type Brief,
   type StayPackage,
 } from "./packages.ts";
+import { deskFor } from "./hotel-desk.ts";
 import { pickupQuoteFor } from "./travel-plan.ts";
 import { getJourney } from "./transport.ts";
 import { isVisitQuestion } from "./visit-places.ts";
@@ -127,6 +128,7 @@ function stayIntent(question: string): boolean {
   if (/\b(included|includes|inclusions)\b/.test(question)) return true;
   if (isRoom(question) || isDays(question) || isPrice(question)) return true;
   if (/\b(airport car|airport transfer|getting there|get there|last mile)\b/.test(question)) return true;
+  if (/\b(check-?in|check-?out|pets?|smoking|gstin|street address)\b/.test(question)) return true;
   return false;
 }
 
@@ -199,6 +201,52 @@ function briefFor(question: string, base?: Partial<Brief>): Brief {
 function listedInclude(pkg: StayPackage, key: string): string | undefined {
   const needle = key.replace(/-/g, " ");
   return pkg.includes.find((item) => item.toLowerCase().replace(/-/g, " ").includes(needle));
+}
+
+function houseAnswer(question: string, pkg: StayPackage): RoutedAsk | null {
+  const listing = pkg.listing;
+  if (/\bcheck-?in\b/.test(question) || (/\bcheck-?out\b/.test(question) && !/\brefund\b/.test(question))) {
+    if (!listing) return { text: "Check-in time is not on file.", source: "stay" };
+    return { text: `Check-in is ${listing.checkIn}. Check-out is ${listing.checkOut}.`, source: "stay" };
+  }
+  if (/\bpets?\b/.test(question)) {
+    if (!listing) return { text: "A pet rule is not on file.", source: "stay" };
+    const text =
+      listing.pets === "yes"
+        ? "Pets are allowed."
+        : listing.pets === "on-request"
+          ? "Pets are allowed on request."
+          : "Pets are not allowed.";
+    return { text, source: "stay" };
+  }
+  if (/\bsmoking\b/.test(question)) {
+    if (!listing) return { text: "A smoking rule is not on file.", source: "stay" };
+    return {
+      text: listing.smoking === "designated" ? "Smoking is allowed in a designated area." : "Smoking is not allowed.",
+      source: "stay",
+    };
+  }
+  if (/\bgstin\b/.test(question)) {
+    const gstin = deskFor(pkg.id).gstin;
+    return { text: gstin ? `GSTIN ${gstin}.` : "GSTIN is not published.", source: "stay" };
+  }
+  if (/\bstreet address\b/.test(question)) {
+    if (!listing?.addr1) return { text: "The street address is not on file.", source: "stay" };
+    return {
+      text: [listing.addr1, listing.city, listing.postalCode, listing.province].filter(Boolean).join(", ") + ".",
+      source: "stay",
+    };
+  }
+  return null;
+}
+
+/** One desk line from the same stay replies a guest would hear. */
+export function savedListingLine(packageId: string): string | null {
+  const ctx: StayAskContext = { packet: { text: "", urls: [] }, packageId };
+  const included = routeStayQuestion("what is included", ctx);
+  const times = routeStayQuestion("check-in time", ctx);
+  const text = [included?.text, times?.text].filter(Boolean).join(" ");
+  return text || null;
 }
 
 function includesAnswer(question: string, pkg: StayPackage): RoutedAsk | null {
@@ -402,6 +450,8 @@ export function routeStayQuestion(question: string, ctx: StayAskContext): Routed
   if (pkg) {
     const includes = includesAnswer(q, pkg);
     if (includes) return { ...includes, ...tagged };
+    const house = houseAnswer(q, pkg);
+    if (house) return { ...house, ...tagged };
     const room = roomAnswer(q, pkg, ctx);
     if (room) return { ...room, ...tagged };
     const days = daysAnswer(q, pkg, ctx);
