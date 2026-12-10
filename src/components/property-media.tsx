@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, MapPin, Play, X } from "lucide-react";
 import { Crossfade } from "@/components/crossfade";
 import { LikeButton } from "@/components/motion";
+import { PuriWeatherPill } from "@/components/puri-weather";
+import type { ForecastDay } from "@/lib/ask-model";
 import { youtubeThumb, youtubeUrl } from "@/lib/youtube/types";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +45,7 @@ export function PropertyMedia({
   onPhoto,
   openToken = 0,
   focusRoom = null,
+  weather = null,
 }: {
   id: string;
   name: string;
@@ -61,6 +64,7 @@ export function PropertyMedia({
   openToken?: number;
   /** Desktop: switch the sticky gallery to this room's photos (token retriggers the same room). */
   focusRoom?: { id: string; name: string; images: string[]; token: number } | null;
+  weather?: ForecastDay | null;
 }) {
   const gallery = useMemo(() => {
     const list = images.filter(Boolean);
@@ -250,6 +254,7 @@ export function PropertyMedia({
         <div className="absolute right-4 top-4 z-10">
           <LikeButton id={id} />
         </div>
+        {weather ? <PuriWeatherPill day={weather} placement="cover" /> : null}
       </div>
       )}
 
@@ -441,6 +446,7 @@ export function PropertyMedia({
           <div className="absolute right-3 top-3 z-10">
             <LikeButton id={id} />
           </div>
+          {weather ? <PuriWeatherPill day={weather} placement="cover" /> : null}
           {shown.length > 1 ? (
             <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-between px-3">
               <button

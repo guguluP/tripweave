@@ -39,6 +39,7 @@ export function StayBookingPanel({
   includePickup,
   onRequestCar,
   roomId,
+  swaps,
 }: {
   pkg: StayPackage;
   price: number;
@@ -66,6 +67,7 @@ export function StayBookingPanel({
   includePickup: boolean;
   onRequestCar: () => void;
   roomId: string;
+  swaps?: Record<string, string>;
 }) {
   return (
     <section
@@ -152,6 +154,7 @@ export function StayBookingPanel({
           nationalities={loadTravelers().map((guest) => guest.nationality)}
           packageId={pkg.id}
           roomId={roomId}
+          swaps={swaps}
           checkIn={checkIn}
           nights={nights}
           arriveBy={arriveBy}

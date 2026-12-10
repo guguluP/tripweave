@@ -24,6 +24,7 @@ type AskProps = {
   status?: string;
   onRequestCar?: () => void;
   hotelName?: string;
+  swaps?: Record<string, string>;
 };
 
 export function AskTripWeaveButton({ children, ...props }: AskProps & { children?: ReactNode }) {

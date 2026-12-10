@@ -76,14 +76,50 @@ const VISIT_PLACES: VisitPlace[] = [
 
 const SIGHTS = new Set(["beach", "temple", "gundicha", "konark"]);
 
-const VISIT_WORDS =
-  /\b(sight|sightseeing|sights|see|visit|places|place|around|nearby|near|distance|far|map|beach|temple|konark|gundicha|chandrabhaga|trip|outing)\b/i;
+const VISIT_INTENT =
+  /\b(sight|sightseeing|sights|visit|places|nearby|near|distance|far|map|outing)\b/i;
 
-export function isVisitQuestion(question: string): boolean {
-  if (/\b(refund|cancel|visa|passport|e-?visa|oci|checklist|pickup|desk|confirmed|confirmation)\b/i.test(question)) {
+const PLACE_WORD = /\b(beach|temple|konark|gundicha|chandrabhaga)\b/i;
+
+const PLACE_TOKEN = new Set([
+  "beach",
+  "temple",
+  "konark",
+  "gundicha",
+  "chandrabhaga",
+  "sun",
+  "jagannath",
+  "sea",
+  "sand",
+]);
+
+const PLACE_FILLER = new Set(["the", "a", "an", "to", "is", "from", "this", "hotel", "stay", "of", "my", "in", "at", "please"]);
+
+function isFollowUp(question: string): boolean {
+  if (/\b(nearby|places|sightseeing|sights|visit)\b/i.test(question)) return false;
+  return /\b(that|those)\b/i.test(question) || /^and\b/i.test(question.trim()) || /\bhow long\b/i.test(question) || /\bis that a walk\b/i.test(question);
+}
+
+function placeOnItsOwn(question: string): boolean {
+  if (!PLACE_WORD.test(question)) return false;
+  const tokens = question
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token && !PLACE_FILLER.has(token));
+  return tokens.length > 0 && tokens.every((token) => PLACE_TOKEN.has(token));
+}
+
+export function isVisitQuestion(question: string, focusIds: string[] = []): boolean {
+  if (/\b(refund|cancel|visa|passport|e-?visa|evisa|oci|checklist|pickup|desk|confirmed|confirmation|voucher)\b/i.test(question)) {
     return false;
   }
-  return VISIT_WORDS.test(question);
+  if (VISIT_INTENT.test(question)) return true;
+  if (focusIds.length > 0 && isFollowUp(question)) return true;
+  return placeOnItsOwn(question);
+}
+
+export function knownVisitPlaceIds(): string[] {
+  return VISIT_PLACES.map((place) => place.id);
 }
 
 function formatKm(km: number): string {
@@ -100,34 +136,50 @@ function byRoad(leg: RoadLeg): string {
   return `${formatKm(leg.km)} by road, about ${leg.driveMinutes} min by cab`;
 }
 
-function picked(question: string): VisitPlace[] {
-  const named = VISIT_PLACES.filter((place) =>
-    place.tags.some((tag) => question.toLowerCase().includes(tag)),
-  );
+function namedPlaces(question: string): VisitPlace[] {
+  const q = question.toLowerCase();
+  return VISIT_PLACES.filter((place) => place.tags.some((tag) => q.includes(tag)));
+}
+
+function isGeneralNearby(question: string): boolean {
+  if (namedPlaces(question).some((place) => SIGHTS.has(place.id))) return false;
+  return /\b(nearby|near|places|sightseeing|sights|visit)\b/i.test(question);
+}
+
+function picked(question: string, focusIds: string[] = []): VisitPlace[] {
+  const named = namedPlaces(question);
   const sights = named.filter((place) => SIGHTS.has(place.id));
   if (sights.length > 0) return sights;
-  if (named.length > 0 && !/\b(places|sightseeing|sights|visit|see|around|trip|nearby)\b/i.test(question)) {
+  if (isFollowUp(question) && focusIds.length > 0) {
+    const focused = VISIT_PLACES.filter((place) => focusIds.includes(place.id));
+    if (focused.length > 0) return focused;
+  }
+  if (named.length > 0 && !/\b(places|sightseeing|sights|visit|nearby)\b/i.test(question)) {
     return named;
   }
   return VISIT_PLACES.filter((place) => SIGHTS.has(place.id));
 }
 
-export function visitTargets(question: string): { id: string; lat: number; lng: number }[] {
-  if (!isVisitQuestion(question)) return [];
-  return picked(question).map((place) => ({ id: place.id, lat: place.lat, lng: place.lng }));
+export function visitTargets(question: string, focusIds: string[] = []): { id: string; lat: number; lng: number }[] {
+  if (!isVisitQuestion(question, focusIds)) return [];
+  return picked(question, focusIds).map((place) => ({ id: place.id, lat: place.lat, lng: place.lng }));
 }
+
+type VisitExtra = { focusIds?: string[]; lead?: string };
 
 /** Road distances from the stay, plus pins for the map. */
 export function visitReply(
   question: string,
   from: Pin | null,
   roads: RoadLeg[] = [],
-): { text: string; markers: AskPoint[] } | null {
-  if (!isVisitQuestion(question)) return null;
+  extra: VisitExtra = {},
+): { text: string; markers: AskPoint[]; placeIds: string[] } | null {
+  const focusIds = (extra.focusIds ?? []).filter((id) => VISIT_PLACES.some((place) => place.id === id));
+  if (!isVisitQuestion(question, focusIds)) return null;
   const origin = from ?? temple;
   if (!origin) return null;
   const byId = new Map(roads.map((leg) => [leg.id, leg]));
-  const places = picked(question)
+  const places = picked(question, focusIds)
     .map((place) => ({ place, leg: byId.get(place.id) }))
     .sort((a, b) => (a.leg?.km ?? 10_000) - (b.leg?.km ?? 10_000));
   if (places.length === 0) return null;
@@ -141,12 +193,16 @@ export function visitReply(
   });
   const primary = places.find((row) => row.leg)?.place ?? places[0]?.place;
   const mapUrl = primary ? mapplsDirectionUrl(origin, primary) : "";
-  const text = `${measured} ${lines.join(" ")}${mapUrl ? ` Directions: ${mapUrl}` : ""}`;
+  const measuredLegs = places.filter((row) => row.leg);
+  const far = measuredLegs.length > 0 && measuredLegs.every((row) => (row.leg?.km ?? 0) > 6);
+  const lead = extra.lead && isGeneralNearby(question) ? extra.lead : "";
+  const preface = [lead, far ? "None of these are a walk from this hotel." : ""].filter(Boolean).join(" ");
+  const text = `${preface ? `${preface} ` : ""}${measured} ${lines.join(" ")}${mapUrl ? ` Directions: ${mapUrl}` : ""}`;
   const markers: AskPoint[] = [
     { lat: origin.lat, lng: origin.lng, label: fromLabel },
     ...places.map((row) => ({ lat: row.place.lat, lng: row.place.lng, label: row.place.label })),
   ];
-  return { text, markers };
+  return { text, markers, placeIds: places.map((row) => row.place.id) };
 }
 
 const MAP_MARK = /<!--map:(.*?)-->/;

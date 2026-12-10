@@ -1,6 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { PuriWeatherPill } from "@/components/puri-weather";
+import { loadPuriWeather } from "@/lib/server/local-conditions";
+import type { ForecastDay } from "@/lib/ask-model";
 import { Shell } from "@/components/shell";
 import { TrustMeter } from "@/components/trust-meter";
 import { IncludeChip } from "@/components/include-chip";
@@ -83,6 +86,7 @@ function TripDetail() {
   /** Set when a saved / linked check-in had already passed and Stay moved it to today. */
   const [dateMoved, setDateMoved] = useState<string | null>(null);
   const [fitError, setFitError] = useState<string | null>(null);
+  const [weatherDay, setWeatherDay] = useState<ForecastDay | null>(null);
   const inventory = useStayInventory(pkg?.id, checkIn, nights);
   const inventoryKnown = inventory === "ready";
 
@@ -115,6 +119,20 @@ function TripDetail() {
     setTravel(defaultTravelPlan(pkg.id, briefNow, cart?.travel));
     // Only when the stay changes. Catalog overlays rebuild `pkg` every render,
     // and depending on that object wiped the room the guest had just picked.
+  }, [pkg?.id]);
+
+  useEffect(() => {
+    let cancel = false;
+    void loadPuriWeather()
+      .then((result) => {
+        if (!cancel) setWeatherDay(result.ok ? result.day : null);
+      })
+      .catch(() => {
+        if (!cancel) setWeatherDay(null);
+      });
+    return () => {
+      cancel = true;
+    };
   }, [pkg?.id]);
 
   useEffect(() => {
@@ -318,6 +336,7 @@ function TripDetail() {
         <div className="absolute right-3 top-3 z-20">
           <LikeButton id={pkg.id} />
         </div>
+        {weatherDay ? <PuriWeatherPill day={weatherDay} placement="cover" /> : null}
         {gallery.length > 1 ? (
           <div className="absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 justify-between px-3">
             <button
@@ -356,6 +375,7 @@ function TripDetail() {
         onPhoto={(src, position, total) => setFrame({ src, position, total })}
         openToken={openToken}
         focusRoom={roomGallery}
+        weather={weatherDay}
       />
       </div>
       </aside>
@@ -399,6 +419,7 @@ function TripDetail() {
               })
             }
             roomId={room.id}
+            swaps={swaps}
           />
         </div>
 
@@ -647,6 +668,7 @@ function TripDetail() {
               roomId={room.id}
               checkIn={checkIn}
               nights={nights}
+              swaps={swaps}
               arriveBy={brief.arriveBy}
               includePickup={travel.includePickup}
               amountInr={price}

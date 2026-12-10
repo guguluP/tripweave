@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { ASK_BOOKING_COLUMNS, askBookingColumnsAreNarrow } from "./ask-booking-columns.ts";
 import { ASK_LIMIT, answerAsk, needsLocalConditions } from "./ask-model.ts";
 import { groundingPacket } from "./arrival-ask.ts";
+import { addDays, todayIso } from "./inventory.ts";
 import { stayPin } from "./places.ts";
 
 const stay = () =>
@@ -142,5 +143,86 @@ describe("answerAsk", () => {
     const answer = answerAsk("When is Rath Yatra?", stay()).text;
     assert.match(answer, /Rath Yatra 2027 is 2027-06-15 through 2027-06-25/);
     assert.equal(answer.includes("2026-06-26"), false);
+  });
+
+  it("still quotes the refund when the question is shortened", () => {
+    const answer = answerAsk("refund pls", stay()).text;
+    assert.match(answer, /TripWeave refund/);
+    assert.match(answer, /₹10,000/);
+    assert.equal(needsLocalConditions("whether I get a refund"), false);
+    assert.match(answerAsk("whether I get a refund", stay()).text, /₹10,000/);
+  });
+
+  it("reads tomorrow's bulletin from a short weather question", () => {
+    const today = todayIso();
+    const tomorrow = addDays(today, 1);
+    const answer = answerAsk("rain tmrw", stay(), {
+      bulletin: {
+        ok: true,
+        observed: "",
+        today: "today",
+        warning: "No warning",
+        days: [
+          { label: "today", iso: today, min: 21, max: 31, sky: "Moderate Fog", warning: "No warning", icon: "fog" },
+          { label: "next", iso: tomorrow, min: 22, max: 30, sky: "Dense Fog", warning: "No warning", icon: "fog" },
+        ],
+      },
+    });
+    assert.equal(needsLocalConditions("rain tmrw"), true);
+    assert.equal(needsLocalConditions("what should we do tomorrow"), false);
+    assert.match(answer.text, /Tomorrow/);
+    assert.match(answer.text, /Dense Fog/);
+    assert.equal(answer.source, "weather");
+  });
+
+  it("answers a listed amenity and leaves a nonsense question unnamed", () => {
+    const pool = answerAsk("Does this hotel have a pool?", stay(), { packageId: "taj-puri-resort-spa" });
+    assert.match(pool.text, /does not list a pool/);
+    assert.match(answerAsk("bfast?", stay(), { packageId: "taj-puri-resort-spa" }).text, /Breakfast/);
+    const nonsense = answerAsk("this hotel ate", stay(), { packageId: "taj-puri-resort-spa" }).text;
+    assert.equal(nonsense, ASK_LIMIT);
+    assert.equal(nonsense.includes("Taj"), false);
+    assert.equal(answerAsk("it's giving beach", stay(), { packageId: "taj-puri-resort-spa" }).text, ASK_LIMIT);
+  });
+
+  it("names the open stay and ranks three stays for a train", () => {
+    const named = answerAsk("Where am I staying?", stay(), { packageId: "taj-puri-resort-spa" });
+    assert.match(named.text, /Taj/);
+    const ranked = answerAsk("which stay fits a train from Kolkata", stay(), {
+      packageId: "taj-puri-resort-spa",
+      brief: { origin: "kolkata", arriveBy: "fly", vibe: "beach", budget: "mid", style: "couple", nights: 3, flexible: false, adults: 2, children: 0 },
+    });
+    assert.match(ranked.text, /Best match/);
+    assert.match(ranked.text, /Also strong/);
+    assert.match(ranked.text, /Worth a look/);
+    assert.match(ranked.text, /train/);
+    assert.match(ranked.text, /Kolkata/);
+    assert.equal(ranked.block?.kind, "stays");
+  });
+
+  it("keeps a follow-up on the last place and leads Satapada with the lake", () => {
+    const from = stayPin("taj-puri-resort-spa", "Taj Puri");
+    const follow = answerAsk("How long is that?", stay(), {
+      packageId: "taj-puri-resort-spa",
+      from,
+      placeIds: ["konark"],
+      roads: [{ id: "konark", km: 36.5, driveMinutes: 27 }],
+    });
+    assert.match(follow.text, /Konark Sun Temple/);
+    assert.equal(follow.text.includes("Puri sea beach"), false);
+    assert.deepEqual(follow.placeIds, ["konark"]);
+    const satapada = stayPin("panthanivas-satapada", "Panthanivas");
+    const nearby = answerAsk("what nearby of this hotel", groundingPacket({ nationalities: ["IN"], packageId: "panthanivas-satapada" }), {
+      packageId: "panthanivas-satapada",
+      from: satapada,
+      roads: [
+        { id: "beach", km: 48, driveMinutes: 80 },
+        { id: "temple", km: 50, driveMinutes: 85 },
+        { id: "gundicha", km: 51, driveMinutes: 86 },
+        { id: "konark", km: 70, driveMinutes: 110 },
+      ],
+    });
+    assert.match(nearby.text, /A day on the lake/);
+    assert.match(nearby.text, /None of these are a walk from this hotel/);
   });
 });

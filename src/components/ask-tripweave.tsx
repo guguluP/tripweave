@@ -3,18 +3,20 @@ import { Link } from "@tanstack/react-router";
 import { emailArrivalChecklist } from "@/lib/server/arrival-mail";
 import { requestHotelCar } from "@/lib/server/ask-actions";
 import { SOURCES } from "@/lib/arrival-rules";
+import { questionLongEnough } from "@/lib/ask-phrases";
 import { IMD_PURI_URL } from "@/lib/ask-model";
+import type { AskBlock } from "@/lib/ask-intents";
 import { presentAnswer, type AskChip } from "@/lib/ask-present";
+import { PuriWeatherPill } from "@/components/puri-weather";
 import { MapplsMap } from "@/components/mappls-map";
 import { unpackMap, type AskPoint } from "@/lib/visit-places";
 import { getBearerToken } from "@/lib/auth/client";
-import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { guestLabel } from "@/lib/guest-labels";
-import { isRealUser } from "@/lib/session-guard";
-import { safeNextPath } from "@/lib/packages";
-import { guestCancelMode, refundAmountInr, refundPolicyFor } from "@/lib/refund-policy";
+import { getPackage, loadBrief, safeNextPath } from "@/lib/packages";
 import { pickupQuoteFor } from "@/lib/travel-plan";
 import { Button } from "@/components/ui/button";
+
+type AskAction = "car" | "voucher" | "email" | "refund" | null;
 
 type Turn = {
   question: string;
@@ -23,6 +25,9 @@ type Turn = {
   tripweave: boolean;
   map: AskPoint[];
   needsSignIn?: boolean;
+  source?: string | null;
+  action?: AskAction;
+  block?: AskBlock | null;
 };
 
 function askNextPath(): string | undefined {
@@ -43,10 +48,11 @@ export function AskTripWeave({
   confirmationCode,
   groupToken,
   includePickup = false,
-  amountInr,
-  status,
+  amountInr: _amountInr,
+  status: _status,
   onRequestCar,
   embedded = false,
+  swaps,
 }: {
   nationalities?: string[];
   oci?: boolean[];
@@ -66,6 +72,7 @@ export function AskTripWeave({
   /** Before a booking exists, the page turns the car on in the travel draft. */
   onRequestCar?: () => void;
   embedded?: boolean;
+  swaps?: Record<string, string>;
 }) {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -74,8 +81,9 @@ export function AskTripWeave({
   const [carOn, setCarOn] = useState(includePickup);
   const [carNote, setCarNote] = useState("");
   const [mailNote, setMailNote] = useState("");
+  const [subjectId, setSubjectId] = useState<string | undefined>();
+  const [placeIds, setPlaceIds] = useState<string[]>([]);
   const field = useRef<HTMLTextAreaElement>(null);
-  const { user, isPending } = useCurrentUserState();
 
   useEffect(() => {
     field.current?.focus();
@@ -114,25 +122,23 @@ export function AskTripWeave({
       .catch(() => undefined);
   }, [confirmationCode]);
 
+  const stay = packageId ? getPackage(packageId) : undefined;
+  const carAvailable = arriveBy === "fly" && packageId ? pickupQuoteFor(packageId, "fly").available : false;
   const suggestions = [
-    guestLabel("askSee"),
+    stay?.area === "chilika" ? "What is the lake day?" : stay?.area === "konark" ? "What is the outing from here?" : guestLabel("askSee"),
     guestLabel("askKonark"),
+    confirmationCode ? guestLabel("askDesk") : "Which stay fits this trip?",
     guestLabel("askRefund"),
-    guestLabel("askCar"),
-    ...(confirmationCode ? [guestLabel("askDesk")] : []),
-  ];
+    ...(carAvailable ? [guestLabel("askCar")] : []),
+  ].slice(0, 5);
 
   const ask = (next?: string) => {
     const text = (next ?? question).trim();
-    if (text.length < 3 || busy) return;
-    if (!groupToken && !isPending && !isRealUser(user)) {
-      pushTurn(text, guestLabel("askSignIn"), [], false, [], true);
-      if (!next) setQuestion("");
-      return;
-    }
+    if (!questionLongEnough(text) || busy) return;
     setBusy(true);
     setDraft("");
     const history = turns.slice(-4).map((row) => ({ question: row.question, answer: row.answer }));
+    const stored = loadBrief();
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     const token = getBearerToken();
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -154,6 +160,21 @@ export function AskTripWeave({
         confirmationCode,
         groupToken,
         history,
+        subjectId,
+        placeIds,
+        swaps,
+        brief: {
+          vibe: stored.vibe,
+          budget: stored.budget,
+          style: stored.style,
+          nights: stored.nights,
+          flexible: stored.flexible,
+          origin: stored.origin,
+          originCity: stored.originCity,
+          arriveBy: stored.arriveBy,
+          adults: stored.adults,
+          children: stored.children,
+        },
       }),
     })
       .then(async (res) => {
@@ -193,6 +214,11 @@ export function AskTripWeave({
               tripweave?: boolean;
               map?: AskPoint[];
               reason?: TurnReason;
+              source?: string | null;
+              action?: AskAction | null;
+              block?: AskBlock | null;
+              subjectId?: string | null;
+              placeIds?: string[];
             };
             try {
               event = JSON.parse(line) as typeof event;
@@ -203,7 +229,13 @@ export function AskTripWeave({
               live += event.text;
               setDraft(live);
             } else if (event.type === "done") {
-              pushTurn(text, event.answer || live, event.chips ?? [], Boolean(event.tripweave), event.map ?? []);
+              if ("subjectId" in event) setSubjectId(event.subjectId || undefined);
+              if (event.placeIds && event.placeIds.length > 0) setPlaceIds(event.placeIds);
+              pushTurn(text, event.answer || live, event.chips ?? [], Boolean(event.tripweave), event.map ?? [], false, {
+                source: event.source,
+                action: event.action,
+                block: event.block,
+              });
               live = "";
             } else if (event.type === "error") {
               pushTurn(text, guestLabel("askFailed"), [], false, []);
@@ -226,23 +258,12 @@ export function AskTripWeave({
     tripweave: boolean,
     map: AskPoint[] = [],
     needsSignIn = false,
+    extra?: { source?: string | null; action?: AskAction | null; block?: AskBlock | null },
   ) => {
-    setTurns((prev) => [...prev, { question: asked, answer, chips, tripweave, map, needsSignIn }].slice(-8));
+    setTurns((prev) => [...prev, { question: asked, answer, chips, tripweave, map, needsSignIn, ...extra }].slice(-8));
   };
 
   const foreign = nationalities.some((code) => (code || "IN").toUpperCase() !== "IN");
-  const carAvailable = arriveBy === "fly" && packageId ? pickupQuoteFor(packageId, "fly").available : false;
-  const cancelMode = status ? guestCancelMode(status) : "refund";
-  const refund =
-    cancelMode === "no_refund"
-      ? "₹0. The hotel has confirmed this stay. You can still cancel on My trips, but no refund is issued."
-      : cancelMode === null
-        ? ""
-        : checkIn && amountInr != null && amountInr > 0
-      ? `₹${refundAmountInr(amountInr, checkIn).toLocaleString("en-IN")}. ${refundPolicyFor(checkIn).label}.`
-      : checkIn
-        ? refundPolicyFor(checkIn).label
-        : "";
 
   const emailChecklist = () => {
     setMailNote("");
@@ -300,6 +321,11 @@ export function AskTripWeave({
             <p className="text-xs text-muted">{guestLabel("askYou")}</p>
             <p className="text-sm">{turn.question}</p>
             <div className="rounded-md bg-surface px-3 py-2">
+              {turn.block?.kind === "weather" ? (
+                <div className="mb-2">
+                  <PuriWeatherPill day={turn.block.day} placement="inline" />
+                </div>
+              ) : null}
               {turn.needsSignIn ? (
                 <p className="text-sm">
                   <Link to="/login" search={{ next: askNextPath() }} className="underline">
@@ -309,8 +335,47 @@ export function AskTripWeave({
               ) : (
                 <p className="text-sm">{turn.answer}</p>
               )}
-              {turn.tripweave && confirmationCode ? (
+              {turn.block?.kind === "includes" && turn.block.items.length > 0 ? (
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {turn.block.items.map((item) => (
+                    <li key={item} className="rounded-full bg-elevated px-2 py-1 text-xs">{item}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {turn.block?.kind === "days" ? (
+                <ul className="mt-2 grid gap-1">
+                  {turn.block.rows.map((row) => (
+                    <li key={row.title} className="text-xs"><span className="font-medium">{row.title}.</span> {row.base}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {turn.block?.kind === "stays" ? (
+                <ol className="mt-2 grid gap-1">
+                  {turn.block.rows.map((row) => (
+                    <li key={row.id} className="text-xs"><span className="font-medium">{row.name}.</span> {row.reason}</li>
+                  ))}
+                </ol>
+              ) : null}
+              {turn.block?.kind === "price" ? <p className="mt-1 text-xs font-medium">{turn.block.line}</p> : null}
+              {(turn.source === "stay" || turn.tripweave) && confirmationCode ? (
                 <p className="mt-1 text-xs text-muted">{guestLabel("askFromStay")}</p>
+              ) : null}
+              {turn.action === "car" && carAvailable && !carOn ? (
+                <Button type="button" size="sm" variant="outline" className="mt-2" onClick={requestCar}>
+                  {guestLabel("askCarButton")}
+                </Button>
+              ) : null}
+              {turn.action === "voucher" && confirmationCode ? (
+                <Button asChild size="sm" variant="outline" className="mt-2">
+                  <Link to="/voucher/$code" params={{ code: confirmationCode }}>
+                    {guestLabel("askOpenVoucher")}
+                  </Link>
+                </Button>
+              ) : null}
+              {turn.action === "email" && foreign ? (
+                <Button type="button" size="sm" variant="outline" className="mt-2" onClick={emailChecklist}>
+                  {guestLabel("askEmail")}
+                </Button>
               ) : null}
               {turn.map.length > 0 ? (
                 <div className="map-frame mt-3 h-44 overflow-hidden rounded-md">
@@ -355,35 +420,11 @@ export function AskTripWeave({
           }}
         />
       </label>
-      <Button type="button" variant="outline" className="mt-2" disabled={busy || question.trim().length < 3} onClick={() => ask()}>
+      <Button type="button" variant="outline" className="mt-2" disabled={busy || !questionLongEnough(question)} onClick={() => ask()}>
         {busy ? guestLabel("askWorking") : guestLabel("askSend")}
       </Button>
-      {turns.length > 0 ? (
-        <div className="mt-4 border-t border-border pt-3">
-          <div className="flex flex-wrap gap-2">
-            {foreign ? (
-              <Button type="button" size="sm" variant="outline" onClick={emailChecklist}>
-                {guestLabel("askEmail")}
-              </Button>
-            ) : null}
-            {carAvailable && !carOn ? (
-              <Button type="button" size="sm" variant="outline" onClick={requestCar}>
-                {guestLabel("askCarButton")}
-              </Button>
-            ) : null}
-            {confirmationCode ? (
-              <Button asChild size="sm" variant="outline">
-                <Link to="/voucher/$code" params={{ code: confirmationCode }}>
-                  {guestLabel("askOpenVoucher")}
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-          {mailNote ? <p className="mt-2 text-xs text-muted">{mailNote}</p> : null}
-          {carNote ? <p className="mt-2 text-xs text-muted">{carNote}</p> : null}
-          {refund ? <p className="mt-2 text-xs text-muted">{guestLabel("askRefundNow")} {refund}</p> : null}
-        </div>
-      ) : null}
+      {mailNote ? <p className="mt-2 text-xs text-muted">{mailNote}</p> : null}
+      {carNote ? <p className="mt-2 text-xs text-muted">{carNote}</p> : null}
     </div>
   );
 }
