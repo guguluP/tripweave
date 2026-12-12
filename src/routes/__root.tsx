@@ -7,7 +7,6 @@ import {
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { HoverCursor } from "@/components/hover-cursor";
 import { catalogStayCount, countWords } from "@/lib/packages";
 import { BannerStack } from "@/components/motion";
 import "@/lib/apply-catalog-trust-scores";
@@ -52,7 +51,6 @@ export const Route = createRootRoute({
           <Outlet />
         </AuthProvider>
         <BannerStack />
-        <HoverCursor />
         <SpeedInsights />
         <Scripts />
       </body>
