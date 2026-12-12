@@ -16,7 +16,11 @@ export async function settleGroupDesk(input: {
   const sb = getSupabaseAdmin();
   if (sb) {
     const status = input.action === "desk_confirm" ? "desk_confirmed" : "cancelled";
-    const { error } = await sb.from("bookings").update({ status }).eq("group_trip_id", input.tripId).eq("status", "paid");
+    const { error } = await sb
+      .from("bookings")
+      .update({ status, ops_flagged_at: null })
+      .eq("group_trip_id", input.tripId)
+      .eq("status", "paid");
     if (error && !/group_trip_id/i.test(error.message)) console.error("[group desk]", error.message);
   }
   return {
@@ -31,7 +35,7 @@ export async function cancelGroupRoomBookings(tripId: string): Promise<void> {
   if (!sb) return;
   const { error } = await sb
     .from("bookings")
-    .update({ status: "cancelled" })
+    .update({ status: "cancelled", ops_flagged_at: null })
     .eq("group_trip_id", tripId)
     .in("status", ["paid", "desk_confirmed"]);
   if (error && !/group_trip_id/i.test(error.message)) console.error("[group cancel]", error.message);

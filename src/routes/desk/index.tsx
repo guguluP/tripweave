@@ -38,6 +38,7 @@ import {
   DeskStatCard,
   DeskStepper,
   DeskStatusBadge,
+  deskStayOverdue,
   formatDeskDate,
   type DeskBookingView,
 } from "@/components/desk-ui";
@@ -181,7 +182,7 @@ function DeskPortal() {
     (b) => b.status === "desk_confirmed" || b.status === "confirmed",
   ).length;
   const checkedIn = bookings.filter((b) => b.status === "checked_in").length;
-  const flagged = bookings.filter((b) => b.opsFlaggedAt).length;
+  const flagged = bookings.filter((b) => deskStayOverdue(b)).length;
   const closedNightCount = new Set(stops.map((row) => row.night)).size;
 
   const today = todayIso();
@@ -666,7 +667,7 @@ function DeskPortal() {
                       key={booking.id}
                       booking={booking}
                       foreign={foreignStay.has(booking.confirmationCode)}
-                      flagged={Boolean(booking.opsFlaggedAt)}
+                      flagged={deskStayOverdue(booking)}
                     >
                       {bookingActions(booking, false)}
                     </DeskBookingCard>

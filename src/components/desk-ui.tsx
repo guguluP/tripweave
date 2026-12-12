@@ -22,6 +22,11 @@ export type DeskBookingView = {
   opsFlaggedAt?: string | null;
 };
 
+/** A stay is overdue only while it is still waiting for the hotel. Confirming clears the mark. */
+export function deskStayOverdue(booking: Pick<DeskBookingView, "status" | "opsFlaggedAt">): boolean {
+  return booking.status === "paid" && Boolean(booking.opsFlaggedAt);
+}
+
 export function formatDeskDate(iso: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   const label = formatCheckInLabel(iso);
@@ -473,7 +478,7 @@ export function DeskBookingsTable({
         </thead>
         {bookings.map((booking) => {
           const foreign = foreignCodes.has(booking.confirmationCode);
-          const flagged = Boolean(booking.opsFlaggedAt);
+          const flagged = deskStayOverdue(booking);
           const action = actions(booking);
           return (
             <tbody key={booking.id} className="border-b border-border last:border-0">

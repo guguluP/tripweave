@@ -202,6 +202,21 @@ describe("partner desk ops", () => {
     );
     const flagged = await call(pg, "tw_flag_unconfirmed", { minutes: 20 });
     assert.ok(Number(flagged.flagged) >= 1);
+    const late = await pg.query<{ id: number }>(
+      "select id from bookings where confirmation_code = 'TW-FLAG-1'",
+    );
+    const lateId = Number(late.rows[0]?.id);
+    const cleared = await call(pg, "tw_desk_transition", {
+      id: lateId,
+      package_id: "taj",
+      action: "desk_confirm",
+    });
+    assert.equal(cleared.status, "desk_confirmed");
+    const stamp = await pg.query<{ ops_flagged_at: string | null }>(
+      "select ops_flagged_at from bookings where id = $1",
+      [lateId],
+    );
+    assert.equal(stamp.rows[0]?.ops_flagged_at, null);
 
     releaseHoldById("stop-sell-test");
   });

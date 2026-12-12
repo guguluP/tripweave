@@ -147,15 +147,15 @@ begin
   if action = 'desk_confirm' then
     if rec.status is distinct from 'paid' then raise exception 'not_open'; end if;
     new_status := 'desk_confirmed';
-    update bookings set status = new_status, desk_confirmed_at = now() where id = bid;
+    update bookings set status = new_status, desk_confirmed_at = now(), ops_flagged_at = null where id = bid;
   elsif action = 'desk_decline' then
     if rec.status is distinct from 'paid' then raise exception 'not_open'; end if;
     new_status := 'cancelled';
-    update bookings set status = new_status, desk_declined_at = now() where id = bid;
+    update bookings set status = new_status, desk_declined_at = now(), ops_flagged_at = null where id = bid;
   elsif action = 'check_in' then
     if rec.status not in ('desk_confirmed', 'confirmed') then raise exception 'not_open'; end if;
     new_status := 'checked_in';
-    update bookings set status = new_status, checked_in_at = now() where id = bid;
+    update bookings set status = new_status, checked_in_at = now(), ops_flagged_at = null where id = bid;
   else
     raise exception 'unknown_action';
   end if;

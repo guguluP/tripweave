@@ -356,6 +356,7 @@ export async function transitionBookingRow(
     .from("bookings")
     .update({
       status: next,
+      ops_flagged_at: null,
       ...stamp,
       swaps: {
         ...swaps,
