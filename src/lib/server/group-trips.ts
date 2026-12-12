@@ -370,7 +370,12 @@ export const cancelGroupTrip = createServerFn({ method: "POST" })
       organiser_user_id: context.userId,
       reason: data.reason ?? "organiser",
     });
-    if (!result.ok || !result.doc) return { ok: false as const, message: "This trip can no longer be cancelled." };
+    if (!result.ok || !result.doc) {
+      const message = !result.ok && result.error === "organiser"
+        ? "Only the organiser can cancel this trip."
+        : "This trip can no longer be cancelled.";
+      return { ok: false as const, message };
+    }
     const { cancelShareLink } = await import("@/lib/server/group-razorpay");
     for (const share of result.doc.shares) if (share.razorpayLinkId && share.status !== "paid") await cancelShareLink(share.razorpayLinkId);
     const { cancelGroupRoomBookings } = await import("@/lib/server/group-desk");

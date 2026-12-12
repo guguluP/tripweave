@@ -1,4 +1,4 @@
-import { addDays, FESTIVAL, todayIso } from "../inventory.ts";
+import { addDays, nextRathWindow, todayIso } from "../inventory.ts";
 import { GROUP_INTERESTS, GROUP_NEEDS, type GroupInterest, type GroupNeed } from "./types.ts";
 
 export type ParsedGroupBrief = {
@@ -42,12 +42,10 @@ const MONTHS: Record<string, number> = {
   dec: 12,
 };
 
-/** Next Rath Yatra window from FESTIVAL (June ranges only). */
+/** Check-in and nights for the next Rath Yatra window. */
 export function nextRathStay(now = new Date()): { checkIn: string; nights: number } {
   const today = todayIso(now);
-  const windows = FESTIVAL.filter(([start]) => start.slice(5, 7) === "06");
-  const upcoming = windows.find(([, end]) => end >= today) ?? windows[windows.length - 1]!;
-  const [start, end] = upcoming;
+  const { start, end } = nextRathWindow(now);
   const checkIn = start < today ? today : start;
   const endDate = new Date(`${end}T12:00:00Z`);
   const inDate = new Date(`${checkIn}T12:00:00Z`);

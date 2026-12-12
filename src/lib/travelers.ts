@@ -90,6 +90,30 @@ export function defaultIdType(nationality: string): IdType {
   return (nationality || "IN").trim().toUpperCase() === "IN" ? "aadhaar" : "passport";
 }
 
+/**
+ * Shared contact and arrival details from the lead guest.
+ * Name, date of birth, gender, age band, ID number, and special requests stay on this guest.
+ */
+export function sharedGuestFromLead(lead: Traveler, guest: Traveler): Partial<Traveler> {
+  const nationality = (lead.nationality || "IN").trim().toUpperCase() || "IN";
+  const patch: Partial<Traveler> = {
+    nationality,
+    phone: lead.phone,
+    email: lead.email,
+    emergencyName: lead.emergencyName,
+    emergencyPhone: lead.emergencyPhone,
+    arrivedFrom: lead.arrivedFrom,
+    arrivalTime: lead.arrivalTime,
+    arrivalPurpose: lead.arrivalPurpose,
+    previousStay: lead.previousStay,
+    nextDestination: lead.nextDestination,
+    oci: lead.oci,
+    priorIndianVisa: lead.priorIndianVisa,
+  };
+  if (!guest.idNumber.trim()) patch.idType = defaultIdType(nationality);
+  return patch;
+}
+
 function cleanNationality(value: unknown): string {
   if (typeof value !== "string") return "IN";
   const upper = value.trim().toUpperCase();

@@ -102,6 +102,14 @@ export function checkInOnOrAfterToday(iso: string | undefined, now = new Date())
   return today;
 }
 
+/** Next June Rath Yatra window. After the last listed window, that last window stays. */
+export function nextRathWindow(now = new Date()): { start: string; end: string } {
+  const today = todayIso(now);
+  const windows = FESTIVAL.filter(([start]) => start.slice(5, 7) === "06");
+  const upcoming = windows.find(([, end]) => end >= today) ?? windows[windows.length - 1]!;
+  return { start: upcoming[0], end: upcoming[1] };
+}
+
 function inRange(iso: string, start: string, end: string) {
   return iso >= start && iso <= end;
 }

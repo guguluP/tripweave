@@ -9,7 +9,7 @@ import { DigitPop } from "@/components/motion";
 import { addDays, todayIso } from "@/lib/inventory";
 import { groupDayPlan, indianPassportChecklist } from "@/lib/group/day-plan";
 import { formatIst } from "@/lib/group/deadlines";
-import { statusLabel } from "@/lib/group/state";
+import { cancelNotice, statusLabel } from "@/lib/group/state";
 import type { PublicGroup } from "@/lib/group/view";
 import { formatMoney } from "@/lib/packages";
 import { whatsappShareHref } from "@/lib/travel-plan";
@@ -69,6 +69,9 @@ export function GroupTripView({
         {statusLabel(state.status)} · {state.checkIn} · {state.nights} nights · {party} people
         {state.elderly ? ` · ${state.elderly} elderly` : ""}
       </p>
+      {cancelNotice(state.status, state.cancelReason) ? (
+        <p className="mt-1 text-sm text-muted">{cancelNotice(state.status, state.cancelReason)}</p>
+      ) : null}
       {state.payDeadlineAt ? <p className="mt-1 text-sm text-muted">Pay by {formatIst(state.payDeadlineAt)} IST</p> : null}
       {message ? <p className="mt-4 text-sm">{message}</p> : null}
 

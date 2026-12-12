@@ -1,6 +1,7 @@
 import {
   listPackages,
   originFitReason,
+  compareStayRank,
   originFitScore,
   originPlace,
   originTraits,
@@ -42,7 +43,8 @@ export function scorePackages(brief: Brief): MatchedStay[] {
     score = Math.round(score * 100) / 100;
     return { ...p, matchScore: score, weakMatch: score < WEAK_MATCH_BELOW };
   });
-  return scored.sort((a, b) => b.matchScore - a.matchScore || b.trustScore - a.trustScore);
+  const order = new Map(scored.map((stay, index) => [stay.id, index]));
+  return scored.sort((a, b) => compareStayRank(a, b, order));
 }
 
 /**

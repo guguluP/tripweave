@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { coerceTraveler, defaultIdType, emptyTraveler, validateTraveler, validateTravelers } from "./travelers.ts";
+import { coerceTraveler, defaultIdType, emptyTraveler, sharedGuestFromLead, validateTraveler, validateTravelers } from "./travelers.ts";
 
 const lead = emptyTraveler(
   {
@@ -92,5 +92,56 @@ describe("validateTravelers", () => {
   it("defaults a non-Indian guest to a passport", () => {
     assert.equal(defaultIdType("US"), "passport");
     assert.equal(defaultIdType("IN"), "aadhaar");
+  });
+});
+
+describe("sharedGuestFromLead", () => {
+  it("copies contact and arrival details and leaves identity on the companion", () => {
+    const source = emptyTraveler({
+      ...lead,
+      nationality: "US",
+      phone: "+14155552671",
+      email: "priya@example.com",
+      emergencyName: "Asha Sharma",
+      emergencyPhone: "+14155552672",
+      arrivedFrom: "San Francisco",
+      arrivalTime: "18:30",
+      arrivalPurpose: "tourism",
+      previousStay: "Delhi",
+      nextDestination: "Bhubaneswar",
+      oci: true,
+      specialRequests: "Late dinner",
+    });
+    const companion = emptyTraveler({
+      fullName: "Arjun Mehta",
+      dateOfBirth: "2014-04-02",
+      gender: "male",
+      ageBand: "child_5_11",
+      idNumber: "9988",
+      idType: "aadhaar",
+      specialRequests: "No nuts",
+      role: "companion",
+    }, 1);
+    const patch = sharedGuestFromLead(source, companion);
+    assert.equal(patch.nationality, "US");
+    assert.equal(patch.phone, "+14155552671");
+    assert.equal(patch.email, "priya@example.com");
+    assert.equal(patch.emergencyName, "Asha Sharma");
+    assert.equal(patch.arrivedFrom, "San Francisco");
+    assert.equal(patch.arrivalPurpose, "tourism");
+    assert.equal(patch.oci, true);
+    assert.equal(patch.idType, undefined);
+    assert.equal(patch.fullName, undefined);
+    assert.equal(patch.dateOfBirth, undefined);
+    assert.equal(patch.gender, undefined);
+    assert.equal(patch.ageBand, undefined);
+    assert.equal(patch.idNumber, undefined);
+    assert.equal(patch.specialRequests, undefined);
+  });
+
+  it("sets the ID type from the copied nationality when this guest has no ID number", () => {
+    const source = emptyTraveler({ nationality: "GB", role: "lead" });
+    const companion = emptyTraveler({ idNumber: "", idType: "aadhaar", role: "companion" }, 1);
+    assert.equal(sharedGuestFromLead(source, companion).idType, "passport");
   });
 });

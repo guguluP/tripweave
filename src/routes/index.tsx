@@ -7,7 +7,8 @@ import { PackageCard } from "@/components/package-card";
 import { Button } from "@/components/ui/button";
 import { LearnMore, Stagger } from "@/components/motion";
 import { KonarkCarousel, RathCarousel } from "@/components/rath-carousel";
-import { DEFAULT_BRIEF, listPackages } from "@/lib/packages";
+import { nextRathWindow } from "@/lib/inventory";
+import { catalogStayCount, compareStayRank, countWords, DEFAULT_BRIEF, listPackages } from "@/lib/packages";
 import { pageHead } from "@/lib/page-title";
 
 const COVER_SDR = ["/cover/shore.mp4", "/cover/coast.mp4", "/cover/waves.mp4"] as const;
@@ -104,7 +105,10 @@ function Cover() {
 }
 
 function Home() {
-  const featured = [...listPackages()].sort((a, b) => b.trustScore - a.trustScore).slice(0, 3);
+  const listed = listPackages();
+  const catalogOrder = new Map(listed.map((pkg, index) => [pkg.id, index]));
+  const featured = [...listed].sort((a, b) => compareStayRank(a, b, catalogOrder)).slice(0, 3);
+  const rathYear = nextRathWindow().start.slice(0, 4);
 
   return (
     <Shell>
@@ -113,7 +117,7 @@ function Home() {
         <div className="absolute inset-0 z-10 bg-fg/55" />
         <div className="relative z-20 mx-auto flex min-h-[32rem] max-w-6xl flex-col justify-end px-4 py-16">
           <Stagger>
-            <p className="eyebrow text-primary-fg/80">Puri and nearby. Fifty-seven stays.</p>
+            <p className="eyebrow text-primary-fg/80">Puri and nearby. {countWords(catalogStayCount())} stays.</p>
             <h1 className="mt-3 max-w-xl font-display text-4xl text-primary-fg md:text-5xl">
               We return three. You book one.
             </h1>
@@ -151,7 +155,7 @@ function Home() {
             className="absolute bottom-4 right-4 z-10 max-w-[15rem] rounded-2xl bg-black/70 px-4 py-3 text-right text-white shadow-lg backdrop-blur-sm"
           >
             <span className="block text-xs leading-snug text-white/85">
-              Rath Yatra 2026 has its own dates and sold-out rules.
+              Rath Yatra {rathYear} has its own dates and sold-out rules.
             </span>
             <span className="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-xs font-medium text-fg">
               Rath Yatra rooms

@@ -3,7 +3,8 @@ import { AskTripWeaveButton } from "@/components/ask-sheet";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { RathCarousel } from "@/components/rath-carousel";
-import { FESTIVAL } from "@/lib/inventory";
+import { nextRathStay } from "@/lib/group/parse-brief";
+import { nextRathWindow } from "@/lib/inventory";
 import { pageHead } from "@/lib/page-title";
 
 export const Route = createFileRoute("/rath-yatra")({
@@ -12,15 +13,16 @@ export const Route = createFileRoute("/rath-yatra")({
 });
 
 function RathYatraPage() {
-  const window = FESTIVAL.find(([start]) => start.startsWith("2026-06")) ?? FESTIVAL[0];
-  const [start, end] = window ?? ["2026-06-26", "2026-07-06"];
+  const span = nextRathWindow();
+  const stay = nextRathStay();
+  const year = span.start.slice(0, 4);
   return (
     <Shell>
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <p className="eyebrow">Puri · 2026</p>
+        <p className="eyebrow">Puri · {year}</p>
         <h1 className="mt-2 font-display text-4xl">Rath Yatra rooms</h1>
         <p className="mt-3 text-muted">
-          Festival nights in this catalog run {start} through {end}. The room rate uses the festival
+          Festival nights in this catalog run {span.start} through {span.end}. The room rate uses the festival
           multiplier. A night is sold out only when the hotel desk has set keys for that date, or when
           those keys are already held.
         </p>
@@ -30,12 +32,12 @@ function RathYatraPage() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild>
-            <Link to="/plan" search={{ checkIn: start }}>
+            <Link to="/plan" search={{ checkIn: stay.checkIn }}>
               Plan those dates
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/matches" search={{ checkIn: start }}>
+            <Link to="/matches" search={{ checkIn: stay.checkIn }}>
               See the three stays
             </Link>
           </Button>

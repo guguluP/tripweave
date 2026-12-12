@@ -11,6 +11,7 @@ import { assertPartnerStay } from "@/lib/server/partner";
 import { packageIdsForPartner } from "@/lib/partner-access";
 import { assertDeskTokenForPackage, verifyDeskAction } from "@/lib/server/desk-auth";
 import { packagesForDeskToken } from "@/lib/server/stay-listing";
+import { allowRequest, requestCoolingDown } from "@/lib/server/rate-limit";
 import {
   listAllotment,
   listStopSell,
@@ -64,14 +65,28 @@ const rangeSchema = z.object({
   deskToken: z.string().max(200).optional(),
 });
 
+const DESK_KEY_MISSES = 10;
+const DESK_KEY_WINDOW_MS = 15 * 60_000;
+
+/** Wrong desk keys are counted per IP. A key that opens a hotel does not count. */
+async function openDeskToken(token: string): Promise<{ ids: string[]; limited: boolean }> {
+  const trimmed = token.trim();
+  if (!trimmed) return { ids: [], limited: false };
+  if (requestCoolingDown("desk-key-miss", DESK_KEY_MISSES)) return { ids: [], limited: true };
+  const ids = await packagesForDeskToken(trimmed);
+  if (ids.length > 0) return { ids, limited: false };
+  const allowed = allowRequest("desk-key-miss", DESK_KEY_MISSES, DESK_KEY_WINDOW_MS);
+  return { ids: [], limited: !allowed };
+}
+
 export const deskResolvePackages = createServerFn({ method: "POST" })
   .validator((data: unknown) => z.object({ deskToken: z.string().max(200).optional() }).parse(data))
-  .handler(async ({ data }): Promise<string[]> => {
-    if (data.deskToken) return packagesForDeskToken(data.deskToken);
+  .handler(async ({ data }): Promise<{ ids: string[]; limited: boolean }> => {
+    if (data.deskToken) return openDeskToken(data.deskToken);
     const { getSessionUser } = await import("@/lib/auth/verify.server");
     const user = await getSessionUser();
-    if (!user?.email) return [];
-    return packageIdsForPartner(user.email);
+    if (!user?.email) return { ids: [], limited: false };
+    return { ids: packageIdsForPartner(user.email), limited: false };
   });
 
 export const deskListBookings = createServerFn({ method: "POST" })

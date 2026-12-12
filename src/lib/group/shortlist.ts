@@ -50,7 +50,7 @@ export function shortlistForGroup(brief: ShortlistBrief): ShortlistStay[] {
     children: brief.children,
   };
 
-  const rows = listPackages().map((pkg) => {
+  const rows = listPackages().map((pkg, catalogOrder) => {
     const mix = roomMix(pkg, party, brief);
     const fit = fitScore(pkg, matchBrief);
     // listPackages() already applied guest notes; recomputing here showed a different
@@ -73,6 +73,7 @@ export function shortlistForGroup(brief: ShortlistBrief): ShortlistStay[] {
       note: mix.note,
       rooms: mix.rooms,
       walkPenalty: brief.elderly > 0 ? (walk?.templeMinutes ?? 999) : 0,
+      catalogOrder,
     };
   });
 
@@ -84,10 +85,10 @@ export function shortlistForGroup(brief: ShortlistBrief): ShortlistStay[] {
     if (a.lockable !== b.lockable) return a.lockable ? -1 : 1;
     if (b.fit !== a.fit) return b.fit - a.fit;
     if (b.trustScore !== a.trustScore) return b.trustScore - a.trustScore;
-    return a.walkPenalty - b.walkPenalty;
+    return a.walkPenalty - b.walkPenalty || a.catalogOrder - b.catalogOrder;
   });
   return pool.slice(0, 5).map((row, index) => {
-    const { walkPenalty: _walk, ...stay } = row;
+    const { walkPenalty: _walk, catalogOrder: _order, ...stay } = row;
     return { ...stay, rank: index + 1 };
   });
 }

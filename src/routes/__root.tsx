@@ -7,6 +7,7 @@ import {
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { catalogStayCount, countWords } from "@/lib/packages";
 import { BannerStack } from "@/components/motion";
 import "@/lib/apply-catalog-trust-scores";
 import appCss from "../styles.css?url";
@@ -22,7 +23,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "TripWeave — fifty-seven stays in and near Puri, ranked to three. You book one.",
+          `TripWeave — ${countWords(catalogStayCount()).toLowerCase()} stays in and near Puri, ranked to three. You book one.`,
       },
       { name: "theme-color", content: "#1e5853" },
     ],

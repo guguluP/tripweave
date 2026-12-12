@@ -455,6 +455,38 @@ export function listPackages() {
   return [...base, ...extras];
 }
 
+const COUNT_SMALL = [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+];
+const COUNT_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+/** "Fifty-seven" for the catalog count. Falls back to digits outside 0–99. */
+export function countWords(count: number): string {
+  const whole = Math.trunc(count);
+  if (!Number.isFinite(whole) || whole < 0 || whole > 99) return String(count);
+  const phrase = whole < 20
+    ? COUNT_SMALL[whole]!
+    : whole % 10 === 0
+      ? COUNT_TENS[Math.floor(whole / 10)]!
+      : `${COUNT_TENS[Math.floor(whole / 10)]}-${COUNT_SMALL[whole % 10]}`;
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
+
+/** Stays a guest can open from the catalog. A desk-published extra is not in this count. */
+export function catalogStayCount(): number {
+  return PACKAGES.length;
+}
+
+/** Equal match and Trust Score keep catalog order, even if the list was shuffled first. */
+export function compareStayRank(
+  a: { id: string; trustScore: number; matchScore?: number },
+  b: { id: string; trustScore: number; matchScore?: number },
+  order: ReadonlyMap<string, number>,
+): number {
+  return (b.matchScore ?? 0) - (a.matchScore ?? 0) || b.trustScore - a.trustScore || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0);
+}
+
 export function getPackage(id: string) {
   const pkg = PACKAGES.find((p) => p.id === id);
   if (pkg) return withCatalog(pkg);
@@ -643,9 +675,8 @@ export function matchPackages(brief: Brief): MatchedStay[] {
     score = Math.round(score * 100) / 100;
     return { ...p, matchScore: score, weakMatch: score < WEAK_MATCH_BELOW };
   });
-  return scored
-    .sort((a, b) => b.matchScore - a.matchScore || b.trustScore - a.trustScore)
-    .slice(0, 3);
+  const order = new Map(scored.map((stay, index) => [stay.id, index]));
+  return scored.sort((a, b) => compareStayRank(a, b, order)).slice(0, 3);
 }
 
 export function priceWithSwaps(

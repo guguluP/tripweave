@@ -10,7 +10,7 @@ import { memberLabel, maskEmail, maskPhone } from "./privacy.ts";
 import { groupRefundPlan } from "./refunds.ts";
 import { shortlistForGroup } from "./shortlist.ts";
 import { splitShares } from "./split.ts";
-import { nextStatus } from "./state.ts";
+import { cancelNotice, nextStatus } from "./state.ts";
 import type { GroupMember, GroupPayment } from "./types.ts";
 
 const members: GroupMember[] = [
@@ -123,6 +123,17 @@ describe("parse brief", () => {
     assert.equal(parsed.dateMode, "rath_yatra");
     assert.equal(parsed.checkIn, "2026-06-26");
     assert.equal(parsed.adults, 8);
+    const later = nextRathStay(new Date("2026-12-12T04:00:00Z"));
+    assert.equal(later.checkIn, "2027-06-15");
+  });
+});
+
+describe("cancel notice", () => {
+  it("tells a guest who is not the organiser what already happened", () => {
+    assert.equal(cancelNotice("voting", null), null);
+    assert.equal(cancelNotice("cancelled", "organiser"), "The organiser cancelled this trip.");
+    assert.equal(cancelNotice("cancelled", "desk_declined"), "The hotel declined this stay.");
+    assert.equal(cancelNotice("expired", null), "The payment window closed.");
   });
 });
 

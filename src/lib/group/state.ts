@@ -41,6 +41,15 @@ export function nextStatus(status: GroupStatus, event: GroupEvent): GroupStatus 
   return EDGES[status][event] ?? null;
 }
 
+/** One line for a trip that has already ended. Active trips stay quiet. */
+export function cancelNotice(status: GroupStatus, reason: string | null): string | null {
+  if (status === "expired") return "The payment window closed.";
+  if (status !== "cancelled") return null;
+  if (reason === "desk_declined") return "The hotel declined this stay.";
+  if (reason === "payment_deadline") return "The payment window closed.";
+  return "The organiser cancelled this trip.";
+}
+
 export function statusLabel(status: GroupStatus): string {
   switch (status) {
     case "draft":

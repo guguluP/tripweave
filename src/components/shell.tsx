@@ -6,6 +6,7 @@ import { loadStayFacts } from "@/lib/server/stay-listing";
 import { setCatalogOverlays, setStayFacts } from "@/lib/catalog-store";
 import { BrandLockup } from "@/components/logo";
 import { AuthSlot } from "@/components/auth-slot";
+import { catalogStayCount, countWords } from "@/lib/packages";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -79,7 +80,7 @@ export function Shell({
           <div>
             <BrandLockup markClassName="size-9" />
             <p className="mt-3 max-w-sm text-sm text-muted">
-              Fifty-seven stays in and near Puri, ranked to three. The price is for the room.
+              {countWords(catalogStayCount())} stays in and near Puri, ranked to three. The price is for the room.
             </p>
           </div>
           <Link to="/privacy" className="text-sm text-subtle hover:text-fg">

@@ -59,6 +59,7 @@ function DeskPortal() {
   // What the person is typing. The key is only checked when they press Open desk.
   const [draft, setDraft] = useState("");
   const [allowed, setAllowed] = useState<string[] | null>(null);
+  const [keyLimited, setKeyLimited] = useState(false);
   const [packageId, setPackageId] = useState(search.packageId);
   const [bookings, setBookings] = useState<DeskOpsBooking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
@@ -92,19 +93,23 @@ function DeskPortal() {
   useEffect(() => {
     if (!token.trim()) {
       setAllowed([]);
+      setKeyLimited(false);
       return;
     }
     let current = true;
     setAllowed(null);
     deskResolvePackages({ data: { deskToken: token.trim() } })
-      .then((ids) => {
+      .then((result) => {
         if (!current) return;
-        setAllowed(ids);
+        setKeyLimited(result.limited);
+        setAllowed(result.ids);
         // Open a property this key can see. A packageId from the link or from the last key may not be one.
-        setPackageId((id) => (id && ids.includes(id) ? id : (ids[0] ?? "")));
+        setPackageId((id) => (id && result.ids.includes(id) ? id : (result.ids[0] ?? "")));
       })
       .catch(() => {
-        if (current) setAllowed([]);
+        if (!current) return;
+        setKeyLimited(false);
+        setAllowed([]);
       });
     return () => {
       current = false;
@@ -352,8 +357,12 @@ function DeskPortal() {
     return (
       <Shell>
         <DeskGate
-          title="Desk key not recognised"
-          body="That desk key does not match a hotel. Check it and try again."
+          title={keyLimited ? "Desk key paused" : "Desk key not recognised"}
+          body={
+            keyLimited
+              ? "Too many tries. Wait a few minutes."
+              : "That desk key does not match a hotel. Check it and try again."
+          }
           tone="danger"
         >
           <Button

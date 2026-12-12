@@ -176,21 +176,7 @@ export function GuestForms({
           checkIn={checkIn}
           onUpdate={onUpdate}
           onOpenDigi={onOpenDigi}
-          onCopyFromLead={
-            index === 0
-              ? undefined
-              : (guestIndex) => {
-                  const lead = list[0];
-                  if (!lead) return;
-                  onUpdate(guestIndex, {
-                    nationality: lead.nationality,
-                    phone: lead.phone,
-                    emergencyName: lead.emergencyName,
-                    emergencyPhone: lead.emergencyPhone,
-                    email: lead.email,
-                  });
-                }
-          }
+          copyFrom={index === 0 ? undefined : list[0]}
         />
       ))}
     </div>

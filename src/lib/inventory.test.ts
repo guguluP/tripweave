@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { DEFAULT_BRIEF, getPackage, matchPackages, originFitReason, originFitScore } from "./packages.ts";
+import { catalogStayCount, compareStayRank, countWords, DEFAULT_BRIEF, getPackage, matchPackages, originFitReason, originFitScore } from "./packages.ts";
 import { setNightUnits, replaceAllotment } from "./allotment-store.ts";
-import { checkInOnOrAfterToday, leftoverForRooms, quoteStay, recordHold, releaseHoldById, roomUnits, seasonFor, todayIso, travelersFitRoom } from "./inventory.ts";
+import { checkInOnOrAfterToday, leftoverForRooms, nextRathWindow, quoteStay, recordHold, releaseHoldById, roomUnits, seasonFor, todayIso, travelersFitRoom } from "./inventory.ts";
 import { guestsForOccupancy } from "./occupancy-policy.ts";
 import { refundAmountInr, refundPolicyFor } from "./refund-policy.ts";
 
@@ -13,6 +13,26 @@ describe("dated rates", () => {
     assert.match(todayIso(eveningBefore), /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(checkInOnOrAfterToday("2026-06-26", eveningBefore), "2026-09-30");
     assert.equal(checkInOnOrAfterToday("2026-10-02", eveningBefore), "2026-10-02");
+  });
+
+  it("points Rath Yatra at the next June window", () => {
+    assert.deepEqual(nextRathWindow(new Date("2026-01-15T04:00:00Z")), { start: "2026-06-26", end: "2026-07-06" });
+    assert.deepEqual(nextRathWindow(new Date("2026-12-12T04:00:00Z")), { start: "2027-06-15", end: "2027-06-25" });
+  });
+
+  it("counts the bookable catalog in words", () => {
+    assert.equal(catalogStayCount(), 57);
+    assert.equal(countWords(catalogStayCount()), "Fifty-seven");
+  });
+
+  it("keeps catalog order when the match and Trust Score are equal", () => {
+    const order = new Map([["earlier", 0], ["later", 1]]);
+    const rows = [
+      { id: "later", trustScore: 40, matchScore: 8 },
+      { id: "earlier", trustScore: 40, matchScore: 8 },
+    ];
+    rows.sort((a, b) => compareStayRank(a, b, order));
+    assert.equal(rows[0]?.id, "earlier");
   });
 
   it("says the festival calendar has ended after June 2027", () => {

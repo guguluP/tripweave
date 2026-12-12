@@ -9,7 +9,7 @@ import { guestLabel } from "@/lib/guest-labels";
 import type { GuestDetailsPolicy } from "@/lib/hotel-desk";
 import { pushBanner } from "@/lib/banners";
 import { saveSavedTraveller } from "@/lib/server/saved-travellers";
-import { idLast4 } from "@/lib/travelers";
+import { idLast4, sharedGuestFromLead } from "@/lib/travelers";
 import {
   ARRIVAL_PURPOSES,
   GENDER_LABELS,
@@ -48,7 +48,7 @@ export function TravelerGuestCard({
   showDigiLocker = false,
   onUpdate,
   onOpenDigi,
-  onCopyFromLead,
+  copyFrom,
   checkIn,
 }: {
   index: number;
@@ -59,7 +59,7 @@ export function TravelerGuestCard({
   showDigiLocker?: boolean;
   onUpdate: (index: number, patch: Partial<Traveler>) => void;
   onOpenDigi: (index: number) => void;
-  onCopyFromLead?: (index: number) => void;
+  copyFrom?: Traveler;
   checkIn?: string;
 }) {
   const i = index;
@@ -117,8 +117,17 @@ export function TravelerGuestCard({
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!lead && onCopyFromLead ? (
-            <Button type="button" size="sm" variant="outline" onClick={() => onCopyFromLead(i)}>
+          {!lead && copyFrom ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setMore(true);
+                if (copyFrom.emergencyName.trim() || copyFrom.emergencyPhone.trim()) setEmergencyOpen(true);
+                onUpdate(i, sharedGuestFromLead(copyFrom, t));
+              }}
+            >
               {guestLabel("copyLead")}
             </Button>
           ) : null}
