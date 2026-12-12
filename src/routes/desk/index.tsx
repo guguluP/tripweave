@@ -56,6 +56,8 @@ type StayFilter = "all" | "paid" | "confirmed" | "checked_in";
 function DeskPortal() {
   const search = Route.useSearch();
   const [token, setToken] = useState(search.token);
+  // What the person is typing. The key is only checked when they press Open desk.
+  const [draft, setDraft] = useState("");
   const [allowed, setAllowed] = useState<string[] | null>(null);
   const [packageId, setPackageId] = useState(search.packageId);
   const [bookings, setBookings] = useState<DeskOpsBooking[]>([]);
@@ -79,18 +81,47 @@ function DeskPortal() {
   const from = todayIso();
   const to = addDays(from, 21);
 
+  // A desk key in the link should not stay in the address bar or browser history.
+  useEffect(() => {
+    if (!search.token || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("token");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
+
   useEffect(() => {
     if (!token.trim()) {
       setAllowed([]);
       return;
     }
+    let current = true;
+    setAllowed(null);
     deskResolvePackages({ data: { deskToken: token.trim() } })
       .then((ids) => {
+        if (!current) return;
         setAllowed(ids);
-        if (!packageId && ids[0]) setPackageId(ids[0]);
+        // Open a property this key can see. A packageId from the link or from the last key may not be one.
+        setPackageId((id) => (id && ids.includes(id) ? id : (ids[0] ?? "")));
       })
-      .catch(() => setAllowed([]));
+      .catch(() => {
+        if (current) setAllowed([]);
+      });
+    return () => {
+      current = false;
+    };
   }, [token]);
+
+  const changeKey = () => {
+    setToken("");
+    setDraft("");
+    setPackageId("");
+    setBookings([]);
+    setForeignGuests([]);
+    setAllotment([]);
+    setStops([]);
+    setListingRooms(null);
+    setFilter("all");
+  };
 
   useEffect(() => {
     if (!packageId || !pkg) return;
@@ -104,7 +135,7 @@ function DeskPortal() {
   }, [night, roomId, allotment, pkg]);
 
   const refresh = () => {
-    if (!packageId || !token.trim()) return;
+    if (!packageId || !token.trim() || !allowed?.includes(packageId)) return;
     const deskToken = token.trim();
     setBookingsLoading(true);
     setBookingsError(false);
@@ -131,7 +162,7 @@ function DeskPortal() {
 
   useEffect(() => {
     refresh();
-  }, [packageId, token]);
+  }, [packageId, token, allowed]);
 
   const foreignStay = useMemo(() => foreignCodes(foreignGuests), [foreignGuests]);
   const stays = useMemo(() => PACKAGES.filter((s) => allowed?.includes(s.id)), [allowed]);
@@ -281,21 +312,29 @@ function DeskPortal() {
       <Shell>
         <DeskGate
           title="Open your desk"
-          body="Hotel desk key"
+          body="Enter the desk key TripWeave sent your hotel."
         >
-          <Label className="mt-6">
-            Desk key
-            <Input
-              className="mt-1"
-              type="password"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              autoComplete="off"
-            />
-          </Label>
-          <Button className="mt-4 w-full" type="button" onClick={() => setToken(token.trim())}>
-            Open desk
-          </Button>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (draft.trim()) setToken(draft.trim());
+            }}
+          >
+            <Label className="mt-6 block">
+              Desk key
+              <Input
+                className="mt-1"
+                type="password"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                autoComplete="off"
+                autoFocus
+              />
+            </Label>
+            <Button className="mt-4 w-full" type="submit" disabled={!draft.trim()}>
+              Open desk
+            </Button>
+          </form>
         </DeskGate>
       </Shell>
     );
@@ -313,17 +352,17 @@ function DeskPortal() {
     return (
       <Shell>
         <DeskGate
-          title="Desk token not recognised"
-          body="That desk key does not match a hotel."
+          title="Desk key not recognised"
+          body="That desk key does not match a hotel. Check it and try again."
           tone="danger"
         >
           <Button
             className="mt-6 w-full"
             type="button"
             variant="outline"
-            onClick={() => setToken("")}
+            onClick={changeKey}
           >
-            Try another token
+            Try another key
           </Button>
         </DeskGate>
       </Shell>
@@ -382,7 +421,7 @@ function DeskPortal() {
                 variant="ghost"
                 size="sm"
                 className="self-start text-muted"
-                onClick={() => setToken("")}
+                onClick={changeKey}
               >
                 Use a different desk key
               </Button>
