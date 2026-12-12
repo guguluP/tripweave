@@ -366,6 +366,13 @@
     cursor: pointer;
   }
 
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):not(.absolute):hover,
+    [role="button"]:not(:disabled):not(.absolute):hover {
+      box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
+    }
+  }
+
   ::selection {
     background: var(--color-primary);
     color: var(--color-primary-fg);
@@ -391,4 +398,97 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Woven pointer. The arcs spin on their own; size and dash close with a transition so a moving pointer can reverse mid-way. */
+.hover-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.hover-cursor.is-on {
+  opacity: 1;
+}
+.hover-cursor[data-mode="hide"],
+.hover-cursor[data-mode="text"] {
+  opacity: 0;
+}
+.hover-cursor-ring {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  overflow: visible;
+  opacity: 0.72;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+.hover-cursor[data-mode="hot"] .hover-cursor-ring,
+.hover-cursor[data-mode="press"] .hover-cursor-ring {
+  opacity: 1;
+}
+.hover-cursor[data-mode="hot"][data-hug="1"] .hover-cursor-ring {
+  transform: scale(2);
+}
+.hover-cursor[data-mode="hot"][data-hug="0"] .hover-cursor-ring {
+  transform: scale(1.2);
+}
+.hover-cursor[data-mode="press"] .hover-cursor-ring {
+  transform: scale(0.92);
+}
+.hover-cursor-arc {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transform-origin: center;
+  transition: stroke-dasharray 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hover-cursor-arc-a {
+  stroke-dasharray: 16 54;
+  animation: cursor-weave 2.8s linear infinite;
+}
+.hover-cursor-arc-b {
+  stroke-dasharray: 12 32;
+  opacity: 0.72;
+  animation: cursor-weave-back 3.4s linear infinite;
+}
+.hover-cursor[data-mode="hot"] .hover-cursor-arc-a,
+.hover-cursor[data-mode="press"] .hover-cursor-arc-a {
+  stroke-dasharray: 48 22;
+}
+.hover-cursor[data-mode="hot"] .hover-cursor-arc-b,
+.hover-cursor[data-mode="press"] .hover-cursor-arc-b {
+  stroke-dasharray: 30 14;
+}
+.hover-cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hover-cursor[data-mode="hot"] .hover-cursor-dot {
+  transform: scale(1.6);
+}
+.hover-cursor[data-mode="press"] .hover-cursor-dot {
+  transform: scale(0.7);
+}
+@keyframes cursor-weave {
+  to { transform: rotate(360deg); }
+}
+@keyframes cursor-weave-back {
+  to { transform: rotate(-360deg); }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .hover-cursor { display: none; }
 }
